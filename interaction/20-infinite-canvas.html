@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#1a1a2e;font-family:system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;color:#d0d8e8}
+.toolbar{height:42px;background:#12121e;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 12px;gap:6px;flex-shrink:0;z-index:10}
+.logo{font-weight:700;font-size:13px;color:#a78bfa;margin-right:4px}
+.t-sep{width:1px;height:18px;background:rgba(255,255,255,.08);margin:0 4px}
+.t-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;color:#6b7280;transition:.1s;border:1px solid transparent}
+.t-btn:hover{background:rgba(255,255,255,.06);color:#a0b0c8}
+.t-btn.active{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.2);color:#a78bfa}
+.zoom-info{font-size:11px;color:#4a5568;margin-left:auto;padding:4px 10px;background:rgba(255,255,255,.04);border-radius:6px;cursor:pointer;min-width:54px;text-align:center}
+.hint{font-size:10px;color:#374151;margin-right:8px}
+/* Canvas viewport */
+.viewport{flex:1;overflow:hidden;position:relative;cursor:default}
+.canvas{position:absolute;top:0;left:0;transform-origin:0 0}
+/* Dot grid */
+.grid-bg{position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.1) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;transform-origin:0 0}
+/* Cards/stickies on canvas */
+.sticky{position:absolute;border-radius:10px;padding:14px 16px;cursor:grab;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:box-shadow .15s;min-width:180px;max-width:240px}
+.sticky:hover{box-shadow:0 8px 32px rgba(0,0,0,.6)}
+.sticky.dragging-node{cursor:grabbing;box-shadow:0 16px 48px rgba(0,0,0,.7);z-index:100}
+.sticky-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:6px;opacity:.7}
+.sticky-title{font-size:14px;font-weight:700;margin-bottom:6px;line-height:1.3}
+.sticky-body{font-size:11px;line-height:1.6;opacity:.8}
+.sticky-footer{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.sticky-tag{font-size:9px;padding:2px 7px;border-radius:10px;font-weight:600}
+/* Frame/group */
+.frame{position:absolute;border:2px dashed rgba(255,255,255,.1);border-radius:14px;pointer-events:none}
+.frame-label{position:absolute;top:-20px;left:0;font-size:10px;color:#4a5568;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+/* Mini-map */
+.minimap{position:fixed;bottom:16px;right:16px;width:120px;height:80px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);border-radius:8px;overflow:hidden;z-index:20;backdrop-filter:blur(8px)}
+.minimap-viewport{position:absolute;border:1.5px solid rgba(167,139,250,.5);border-radius:2px;background:rgba(167,139,250,.06)}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span class="logo">画布</span>
+  <div class="t-sep"></div>
+  <div class="t-btn active" title="选择" id="tool-select">↖</div>
+  <div class="t-btn" title="平移" id="tool-hand" onclick="setTool('hand')">✥</div>
+  <div class="t-btn" title="添加便签" onclick="addSticky()">🗒</div>
+  <div class="t-sep"></div>
+  <span class="hint">滚轮=缩放 · 拖拽=平移</span>
+  <div class="zoom-info" id="zoom-info" onclick="resetView()">100%</div>
+</div>
+<div class="viewport" id="viewport">
+  <div class="grid-bg" id="grid-bg"></div>
+  <div class="canvas" id="canvas"></div>
+</div>
+<div class="minimap" id="minimap">
+  <div class="minimap-viewport" id="mm-vp"></div>
+</div>
+
+<script>
+let tx=0,ty=0,scale=1;
+let panning=false,panStart={x:0,y:0,tx:0,ty:0};
+let tool='select';
+const canvas=document.getElementById('canvas');
+const viewport=document.getElementById('viewport');
+const zoomInfo=document.getElementById('zoom-info');
+
+const nodes=[
+  {id:1,x:60,y:80,bg:'#1e1040',border:'rgba(167,139,250,.3)',label:'想法',title:'智能体架构',body:'多智能体系统应如何协调任务而不产生死锁？',tags:['AI','设计'],tagStyle:'background:rgba(167,139,250,.15);color:#a78bfa'},
+  {id:2,x:360,y:60,bg:'#0f2830',border:'rgba(16,185,129,.3)',label:'研究',title:'TaskQueue 设计',body:'环形缓冲区 vs 链表，高吞吐量下需要 O(1) 入队和出队。',tags:['性能'],tagStyle:'background:rgba(16,185,129,.1);color:#10b981'},
+  {id:3,x:100,y:300,bg:'#1a1010',border:'rgba(239,68,68,.25)',label:'问题',title:'发现内存泄漏',body:'enqueue() 中的事件监听器在任务完成后未被移除，堆内存无限增长。',tags:['缺陷','P0'],tagStyle:'background:rgba(239,68,68,.1);color:#ef4444'},
+  {id:4,x:370,y:280,bg:'#1a1300',border:'rgba(245,158,11,.25)',label:'行动',title:'修复方案',body:'1. 用 WeakMap 追踪监听器\n2. 在完成回调中调用 cleanup()\n3. 为清理路径添加测试',tags:['待办'],tagStyle:'background:rgba(245,158,11,.1);color:#f59e0b'},
+  {id:5,x:220,y:490,bg:'#0a1820',border:'rgba(59,130,246,.25)',label:'参考',title:'相关文档',body:'MDN: EventTarget.removeEventListener()\nNode.js: EventEmitter.off()',tags:['文档'],tagStyle:'background:rgba(59,130,246,.1);color:#60a5fa'},
+];
+
+function renderCanvas(){
+  canvas.innerHTML=`
+    <div class="frame" style="left:40px;top:40px;width:650px;height:330px"><div class="frame-label">核心架构</div></div>
+    <div class="frame" style="left:40px;top:400px;width:350px;height:200px"><div class="frame-label">参考资料</div></div>
+    <svg style="position:absolute;top:0;left:0;overflow:visible;pointer-events:none" width="800" height="800">
+      <defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="rgba(255,255,255,.15)"/></marker></defs>
+      <line x1="300" y1="130" x2="370" y2="120" stroke="rgba(255,255,255,.1)" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="200" y1="200" x2="200" y2="300" stroke="rgba(239,68,68,.2)" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5,3"/>
+      <line x1="280" y1="360" x2="370" y2="340" stroke="rgba(245,158,11,.2)" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="300" y1="450" x2="320" y2="490" stroke="rgba(255,255,255,.08)" stroke-width="1.5" marker-end="url(#a)"/>
+    </svg>
+    ${nodes.map(n=>`<div class="sticky" id="n${n.id}" style="left:${n.x}px;top:${n.y}px;background:${n.bg};border:1.5px solid ${n.border}">
+      <div class="sticky-label" style="color:rgba(255,255,255,.4)">${n.label}</div>
+      <div class="sticky-title" style="color:#e0e8f8">${n.title}</div>
+      <div class="sticky-body" style="color:#8090a8">${n.body.replace(/\n/g,'<br>')}</div>
+      <div class="sticky-footer">${n.tags.map(t=>`<span class="sticky-tag" style="${n.tagStyle}">${t}</span>`).join('')}</div>
+    </div>`).join('')}
+  `;
+  // Make stickies draggable
+  nodes.forEach(n=>{
+    const el=document.getElementById('n'+n.id);
+    let dstart={x:0,y:0,nx:0,ny:0},draggingNode=false;
+    el.addEventListener('mousedown',e=>{
+      if(tool!=='select')return;
+      e.stopPropagation();draggingNode=true;
+      dstart={x:e.clientX,y:e.clientY,nx:n.x,ny:n.y};
+      el.classList.add('dragging-node');
+    });
+    document.addEventListener('mousemove',e=>{
+      if(!draggingNode)return;
+      n.x=dstart.nx+(e.clientX-dstart.x)/scale;
+      n.y=dstart.ny+(e.clientY-dstart.y)/scale;
+      el.style.left=n.x+'px';el.style.top=n.y+'px';
+    });
+    document.addEventListener('mouseup',()=>{draggingNode=false;el.classList.remove('dragging-node');});
+  });
+}
+
+function applyTransform(){
+  canvas.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
+  document.getElementById('grid-bg').style.backgroundSize=`${28*scale}px ${28*scale}px`;
+  document.getElementById('grid-bg').style.backgroundPosition=`${tx}px ${ty}px`;
+  zoomInfo.textContent=Math.round(scale*100)+'%';
+  updateMinimap();
+}
+function updateMinimap(){
+  const vw=viewport.offsetWidth,vh=viewport.offsetHeight;
+  const mm=document.getElementById('minimap');
+  const mw=mm.offsetWidth,mh=mm.offsetHeight;
+  const worldW=1200,worldH=900,sf=mw/worldW;
+  const vp=document.getElementById('mm-vp');
+  const vpW=(vw/scale)*sf,vpH=(vh/scale)*sf;
+  const vpX=(-tx/scale)*sf,vpY=(-ty/scale)*sf;
+  vp.style.width=Math.min(mw,vpW)+'px';vp.style.height=Math.min(mh,vpH)+'px';
+  vp.style.left=Math.max(0,Math.min(mw-vpW,vpX))+'px';vp.style.top=Math.max(0,Math.min(mh-vpH,vpY))+'px';
+}
+function setTool(t){
+  tool=t;
+  document.getElementById('tool-select').classList.toggle('active',t==='select');
+  document.getElementById('tool-hand').classList.toggle('active',t==='hand');
+  viewport.style.cursor=t==='hand'?'grab':'default';
+}
+function resetView(){tx=0;ty=0;scale=1;applyTransform();}
+let stickyCount=0;
+function addSticky(){
+  const id=100+(++stickyCount);
+  nodes.push({id,x:100+stickyCount*30,y:100+stickyCount*30,bg:'#181828',border:'rgba(167,139,250,.2)',label:'便签',title:'新便签',body:'双击编辑…',tags:['新建'],tagStyle:'background:rgba(167,139,250,.1);color:#a78bfa'});
+  renderCanvas();
+}
+
+// Pan
+viewport.addEventListener('mousedown',e=>{
+  if(tool==='hand'||(e.button===1)){panning=true;panStart={x:e.clientX,y:e.clientY,tx,ty};viewport.style.cursor='grabbing';}
+});
+document.addEventListener('mousemove',e=>{
+  if(!panning)return;
+  tx=panStart.tx+(e.clientX-panStart.x);ty=panStart.ty+(e.clientY-panStart.y);
+  applyTransform();
+});
+document.addEventListener('mouseup',()=>{panning=false;viewport.style.cursor=tool==='hand'?'grab':'default';});
+// Zoom
+viewport.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const delta=e.deltaY>0?-.1:.1;
+  const rect=viewport.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  const ws=(mx-tx)/scale,hs=(my-ty)/scale;
+  scale=Math.max(.2,Math.min(3,scale+delta));
+  tx=mx-ws*scale;ty=my-hs*scale;
+  applyTransform();
+},{passive:false});
+
+renderCanvas();
+tx=0;ty=20;scale=0.9;applyTransform();
+</script>
+</body>
+</html>

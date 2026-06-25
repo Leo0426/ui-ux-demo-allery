@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d0d;font-family:'Courier New',Courier,monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden;color:#cccccc;font-size:13px}
+.window-chrome{height:32px;background:#2d2d2d;display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;border-bottom:1px solid #1a1a1a}
+.wc-dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot.r{background:#ff5f56} .dot.y{background:#ffbd2e} .dot.g{background:#27c93f}
+.wc-title{margin:0 auto;font-size:11px;color:#aaa;font-family:system-ui,sans-serif}
+.terminal{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:0}
+.terminal::-webkit-scrollbar{width:4px}.terminal::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+.line{display:block;white-space:pre-wrap;word-break:break-all;line-height:1.7;min-height:1em}
+.prompt-line{display:flex;align-items:center;gap:0;line-height:1.7}
+.prompt-user{color:#27c93f}
+.prompt-host{color:#27c93f}
+.prompt-path{color:#5ac8fa}
+.prompt-sym{color:#cccccc;margin:0 4px}
+.ok{color:#27c93f}
+.err{color:#ff5f56}
+.warn{color:#ffbd2e}
+.info{color:#5ac8fa}
+.dim{color:#555}
+.cmd-text{color:#ffffff}
+.highlight{color:#ffbd2e}
+/* Input row at bottom */
+.input-row{height:40px;background:#0d0d0d;border-top:1px solid #1a1a1a;display:flex;align-items:center;padding:0 16px;flex-shrink:0;gap:0}
+.input-prompt{color:#27c93f;white-space:nowrap;font-size:13px}
+.input-path{color:#5ac8fa;font-size:13px}
+.input-sym{color:#cccccc;margin:0 4px;font-size:13px}
+.input-field{flex:1;background:none;border:none;outline:none;color:#ffffff;font-family:'Courier New',monospace;font-size:13px;caret-color:#cccccc}
+</style>
+</head>
+<body>
+<div class="window-chrome">
+  <div class="wc-dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+  <div class="wc-title">CodeMind 终端 — bash — 80×24</div>
+</div>
+<div class="terminal" id="term">
+  <span class="line dim">CodeMind 终端 v2.4.1 · 输入 'help' 查看可用命令</span>
+  <span class="line"> </span>
+</div>
+<div class="input-row">
+  <span class="input-prompt">alex@codemind</span><span class="input-sym">:</span><span class="input-path">~/codemind-core</span><span class="input-sym">$</span>
+  <input class="input-field" id="cmd-input" placeholder="" autocomplete="off" spellcheck="false">
+</div>
+<script>
+const term=document.getElementById('term');
+const input=document.getElementById('cmd-input');
+let histIdx=-1;
+const history=[];
+
+const COMMANDS={
+  'help':{delay:0,output:[
+    {t:'ok', s:'可用命令：'},
+    {t:'',   s:'  ls              列出当前目录文件'},
+    {t:'',   s:'  cat <文件>      打印文件内容'},
+    {t:'',   s:'  npm run dev     启动开发服务器'},
+    {t:'',   s:'  npm test        运行测试套件'},
+    {t:'',   s:'  git status      查看工作区状态'},
+    {t:'',   s:'  git log         查看最近提交记录'},
+    {t:'',   s:'  tsc             编译 TypeScript'},
+    {t:'',   s:'  analyze         运行 CodeMind AI 分析'},
+    {t:'',   s:'  clear           清空终端'},
+  ]},
+  'ls':{delay:80,output:[
+    {t:'info',s:'drwxr-xr-x  src/'},
+    {t:'info',s:'drwxr-xr-x  __tests__/'},
+    {t:'',    s:'-rw-r--r--  package.json'},
+    {t:'',    s:'-rw-r--r--  tsconfig.json'},
+    {t:'',    s:'-rw-r--r--  README.md'},
+    {t:'ok',  s:'5 个文件'},
+  ]},
+  'npm run dev':{delay:1200,lines:[
+    {t:'',   s:'> codemind-core@1.4.2 dev',delay:0},
+    {t:'',   s:'> next dev',delay:100},
+    {t:'info',s:'▲ Next.js 14.2.4',delay:400},
+    {t:'',   s:'- 本地:    http://localhost:3000',delay:600},
+    {t:'ok', s:'✓ 已就绪，用时 1.8s',delay:1000},
+  ]},
+  'npm test':{delay:2000,lines:[
+    {t:'',   s:'> codemind-core@1.4.2 test',delay:0},
+    {t:'',   s:'> jest --coverage',delay:100},
+    {t:'',   s:'',delay:300},
+    {t:'',   s:' PASS  src/__tests__/AgentPool.test.ts',delay:500},
+    {t:'',   s:' PASS  src/__tests__/TaskQueue.test.ts',delay:700},
+    {t:'warn',s:' FAIL  src/__tests__/dispatch.test.ts',delay:900},
+    {t:'err', s:'  ✕ 处理并发上限失败 (12ms)',delay:1100},
+    {t:'',   s:'',delay:1200},
+    {t:'',   s:'测试套件：1 个失败，2 个通过，共 3 个',delay:1300},
+    {t:'',   s:'测试用例：1 个失败，18 个通过，共 19 个',delay:1350},
+    {t:'',   s:'覆盖率：78.4% 语句覆盖',delay:1400},
+  ]},
+  'git status':{delay:200,output:[
+    {t:'',   s:'位于分支 main'},
+    {t:'',   s:"您的分支与 'origin/main' 保持一致"},
+    {t:'',   s:''},
+    {t:'warn',s:'尚未暂存以备提交的变更：'},
+    {t:'err', s:'  修改：   src/hooks/useAgentOrchestrator.ts'},
+    {t:'err', s:'  修改：   src/agents/AgentPool.ts'},
+    {t:'',   s:''},
+    {t:'ok',  s:'未跟踪的文件：'},
+    {t:'ok',  s:'  src/utils/retryWithBackoff.ts'},
+  ]},
+  'git log':{delay:150,output:[
+    {t:'warn',s:'提交 a3f8d21 (HEAD -> main)'},
+    {t:'',   s:'作者：Alex Morgan <alex@codemind.io>'},
+    {t:'',   s:'日期：2025年6月24日 周二 10:18:44'},
+    {t:'',   s:'    feat: 为 dispatch 添加 AbortController 支持'},
+    {t:'',   s:''},
+    {t:'warn',s:'提交 7c2b019'},
+    {t:'',   s:'    fix: 移除 TaskQueue 中的过期事件监听器'},
+    {t:'',   s:''},
+    {t:'warn',s:'提交 5e1d430'},
+    {t:'',   s:'    refactor: 提取 OrchestratorConfig 接口'},
+  ]},
+  'tsc':{delay:1800,lines:[
+    {t:'',   s:'开始 TypeScript 编译…',delay:0},
+    {t:'warn',s:"src/agents/AgentPool.ts(87,12): 错误 TS2322: 类型 'AbortSignal | undefined' 不能赋值给类型 'AbortSignal'",delay:1200},
+    {t:'err', s:'发现 1 个错误。未使用 --watch 标志，不支持监视模式。',delay:1600},
+  ]},
+  'analyze':{delay:3000,lines:[
+    {t:'info',s:'🤖 CodeMind AI 分析启动中…',delay:0},
+    {t:'',   s:'  正在扫描 847 个源文件',delay:300},
+    {t:'',   s:'  构建依赖图中…',delay:700},
+    {t:'warn',s:'  ⚠ 循环依赖：TaskQueue ↔ AgentPool',delay:1200},
+    {t:'',   s:'  检测内存泄漏中…',delay:1600},
+    {t:'err', s:'  ✕ TaskQueue.ts:87 存在内存泄漏 — 监听器未被移除',delay:2000},
+    {t:'',   s:'',delay:2200},
+    {t:'ok',  s:'分析完成 · 1 个严重问题 · 1 个警告 · 0 条信息',delay:2400},
+    {t:'',   s:"  运行 'analyze --fix' 以自动修复",delay:2600},
+  ]},
+  'cat src/hooks/useAgentOrchestrator.ts':{delay:100,output:[
+    {t:'dim', s:'// useAgentOrchestrator.ts'},
+    {t:'',   s:"import { useState, useCallback, useRef } from 'react'"},
+    {t:'',   s:"import type { AgentTask, AbortToken } from '../types'"},
+    {t:'',   s:''},
+    {t:'',   s:'export function useAgentOrchestrator(config) {'},
+    {t:'',   s:'  const [tasks, setTasks] = useState([])'},
+    {t:'',   s:'  const abortMap = useRef(new Map())'},
+    {t:'dim', s:'  // …已截断（共 156 行）'},
+    {t:'',   s:'}'},
+  ]},
+  'clear':{clear:true},
+};
+
+function addLine(txt,type=''){
+  const span=document.createElement('span');span.className='line '+(type||'');
+  span.textContent=txt;term.appendChild(span);
+  term.scrollTop=term.scrollHeight;
+}
+function addPromptLine(cmd){
+  const div=document.createElement('div');div.className='prompt-line';
+  div.innerHTML=`<span class="prompt-user">alex@codemind</span><span class="prompt-sym">:</span><span class="prompt-path">~/codemind-core</span><span class="prompt-sym">$</span> <span class="cmd-text">${escHtml(cmd)}</span>`;
+  term.appendChild(div);term.scrollTop=term.scrollHeight;
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function runCommand(cmd){
+  cmd=cmd.trim();
+  if(!cmd)return;
+  history.unshift(cmd);histIdx=-1;
+  addPromptLine(cmd);
+  const key=Object.keys(COMMANDS).find(k=>cmd===k||cmd.startsWith(k+' '));
+  const def=key?COMMANDS[key]:null;
+  if(!def){addLine(`bash: ${cmd}: 未找到命令`,'err');return;}
+  if(def.clear){term.innerHTML='';return;}
+  if(def.output){
+    setTimeout(()=>{
+      def.output.forEach(({t,s})=>addLine(s,t));
+    },def.delay||0);
+  } else if(def.lines){
+    def.lines.forEach(({t,s,delay})=>{setTimeout(()=>addLine(s,t),(def.delay||0)-(def.delay||0)+delay);});
+  }
+}
+
+input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const v=input.value;input.value='';runCommand(v);}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(histIdx<history.length-1){histIdx++;input.value=history[histIdx]||'';}}
+  else if(e.key==='ArrowDown'){e.preventDefault();if(histIdx>0){histIdx--;input.value=history[histIdx]||'';}else{histIdx=-1;input.value='';}}
+});
+input.focus();
+// Boot message
+setTimeout(()=>{
+  addLine("输入 'help' 查看可用命令，或尝试：npm run dev、npm test、analyze",'dim');
+},100);
+</script>
+</body>
+</html>

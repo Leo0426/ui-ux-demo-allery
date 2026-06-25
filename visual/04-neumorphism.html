@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e0e5ec;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Segoe UI',system-ui,sans-serif}
+.card{background:#e0e5ec;border-radius:24px;box-shadow:8px 8px 20px #b8bec7,-8px -8px 20px #ffffff;padding:40px;width:300px;text-align:center}
+.avatar-wrap{display:flex;justify-content:center;margin-bottom:28px}
+.avatar{width:80px;height:80px;border-radius:50%;background:#e0e5ec;box-shadow:inset 6px 6px 12px #b8bec7,inset -6px -6px 12px #ffffff;display:flex;align-items:center;justify-content:center;font-size:32px;color:#8a9ab5}
+h2{font-size:20px;font-weight:600;color:#5a6a85;margin-bottom:6px}
+.role{font-size:12px;color:#9aabb0;letter-spacing:2px;text-transform:uppercase;margin-bottom:32px}
+.stats{display:flex;gap:16px;margin-bottom:32px}
+.stat{flex:1;background:#e0e5ec;border-radius:14px;box-shadow:4px 4px 10px #b8bec7,-4px -4px 10px #ffffff;padding:14px 8px}
+.stat-n{font-size:22px;font-weight:700;color:#5a6a85}
+.stat-l{font-size:10px;color:#a0b0be;margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+button{background:#e0e5ec;border:none;border-radius:14px;box-shadow:4px 4px 10px #b8bec7,-4px -4px 10px #ffffff;padding:14px 36px;font-size:13px;font-weight:600;color:#7a8fa8;cursor:pointer;letter-spacing:1px;transition:all .15s}
+button:hover{box-shadow:2px 2px 6px #b8bec7,-2px -2px 6px #ffffff}
+button:active{box-shadow:inset 4px 4px 10px #b8bec7,inset -4px -4px 10px #ffffff;color:#5a6a85}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="avatar-wrap"><div class="avatar">👤</div></div>
+  <h2>陈明</h2>
+  <div class="role">产品设计师</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">142</div><div class="stat-l">项目</div></div>
+    <div class="stat"><div class="stat-n">98%</div><div class="stat-l">好评率</div></div>
+    <div class="stat"><div class="stat-n">8年</div><div class="stat-l">经验</div></div>
+  </div>
+  <button>查看主页</button>
+</div>
+</body>
+</html>

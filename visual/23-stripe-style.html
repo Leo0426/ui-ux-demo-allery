@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased}
+.hero{background:linear-gradient(135deg,#635BFF 0%,#7A73FF 50%,#9B8FFF 100%);padding:48px 40px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.08)'/%3E%3C/svg%3E");background-size:30px 30px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:50px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.9);margin-bottom:20px;backdrop-filter:blur(4px)}
+.hero h1{font-size:36px;font-weight:700;color:#fff;letter-spacing:-.8px;line-height:1.1;margin-bottom:10px;position:relative}
+.hero p{font-size:15px;color:rgba(255,255,255,.75);position:relative}
+.main{flex:1;padding:40px;display:flex;align-items:center;justify-content:center}
+.card{width:360px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.05)}
+.card-body{padding:28px}
+.plan-name{font-size:11px;font-weight:700;color:#635BFF;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.plan-price{font-size:44px;font-weight:700;color:#1a1a2e;letter-spacing:-2px;margin-bottom:4px}
+.plan-price span{font-size:18px;font-weight:400;color:#8792a2;letter-spacing:0}
+.plan-desc{font-size:14px;color:#8792a2;margin-bottom:24px}
+.features{list-style:none;margin-bottom:28px;display:flex;flex-direction:column;gap:10px}
+.features li{display:flex;align-items:center;gap:10px;font-size:14px;color:#425466}
+.check{width:18px;height:18px;border-radius:50%;background:#635BFF;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+button{width:100%;padding:14px;border:none;border-radius:8px;background:#635BFF;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;letter-spacing:.2px}
+button:hover{background:#5851DB;box-shadow:0 4px 12px rgba(99,91,255,.4)}
+.footer-note{text-align:center;font-size:11px;color:#c0c8d2;margin-top:14px;padding:0 28px 20px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-badge">✦ 深受 50,000+ 设计师信赖</div>
+  <h1>陈明</h1>
+  <p>高级产品设计师 · 上海</p>
+</div>
+<div class="main">
+  <div class="card">
+    <div class="card-body">
+      <div class="plan-name">精英档案</div>
+      <div class="plan-price">142 <span>个项目</span></div>
+      <div class="plan-desc">8 年经验 · 客户满意度 98%</div>
+      <ul class="features">
+        <li><div class="check">✓</div>UI/UX 设计与原型制作</li>
+        <li><div class="check">✓</div>用户研究与测试</li>
+        <li><div class="check">✓</div>设计系统架构</li>
+        <li><div class="check">✓</div>前端协作（React）</li>
+      </ul>
+      <button>查看完整主页 →</button>
+    </div>
+    <div class="footer-note">无需承诺 · 30 天免费咨询</div>
+  </div>
+</div>
+</body>
+</html>

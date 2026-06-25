@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f8f9fc;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.form-card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);width:480px;overflow:hidden}
+.form-header{padding:24px 28px 0}
+.form-header h2{font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:6px}
+.form-header p{font-size:14px;color:#666;margin-bottom:24px}
+.form-body{padding:0 28px 24px;display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:500;color:#374151}
+.field .help{font-size:11px;color:#9ca3af;margin-top:2px}
+input[type=text],input[type=date],select,textarea{padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;color:#1a1a2e;transition:.15s;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#635BFF;box-shadow:0 0 0 3px rgba(99,91,255,.12)}
+input.error{border-color:#ef4444}
+input.error:focus{box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+.error-msg{font-size:11px;color:#ef4444;display:none}
+.field.has-error .error-msg{display:block}
+.field.has-error input,.field.has-error select{border-color:#ef4444}
+textarea{resize:vertical;min-height:80px}
+.radio-group{display:flex;gap:10px}
+.radio-opt{flex:1;border:1.5px solid #e5e7eb;border-radius:8px;padding:10px 12px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:8px;font-size:13px;color:#374151}
+.radio-opt:hover{border-color:#c7d2fe;background:#f5f3ff}
+.radio-opt.selected{border-color:#635BFF;background:#f5f3ff;color:#635BFF}
+.radio-dot{width:14px;height:14px;border-radius:50%;border:2px solid #d1d5db;flex-shrink:0;transition:.15s;display:flex;align-items:center;justify-content:center}
+.radio-opt.selected .radio-dot{border-color:#635BFF;background:#635BFF}
+.radio-opt.selected .radio-dot::after{content:'';width:4px;height:4px;border-radius:50%;background:#fff}
+.tags-input{border:1.5px solid #e5e7eb;border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;cursor:text;transition:.15s}
+.tags-input:focus-within{border-color:#635BFF;box-shadow:0 0 0 3px rgba(99,91,255,.12)}
+.tag{background:#ede9fe;color:#635BFF;font-size:12px;font-weight:500;padding:3px 8px;border-radius:4px;display:flex;align-items:center;gap:4px}
+.tag-x{cursor:pointer;opacity:.7;font-size:11px}
+.tag-x:hover{opacity:1}
+.tags-inner{border:none;outline:none;font-size:13px;padding:3px 6px;font-family:inherit;flex:1;min-width:80px}
+.form-footer{padding:16px 28px;border-top:1px solid #f3f4f6;display:flex;justify-content:flex-end;gap:10px}
+.btn{padding:10px 20px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:.15s}
+.btn-ghost{background:none;color:#374151;border:1.5px solid #e5e7eb}
+.btn-ghost:hover{background:#f9fafb}
+.btn-primary{background:#635BFF;color:#fff}
+.btn-primary:hover{background:#5251e5;box-shadow:0 4px 12px rgba(99,91,255,.35)}
+.success-banner{display:none;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:8px;padding:14px 16px;color:#065f46;font-size:14px;font-weight:500;margin:0 28px 20px}
+.success-banner.show{display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<div class="form-card">
+  <div class="form-header">
+    <h2>新建项目</h2>
+    <p>填写以下信息以完成工作区创建</p>
+  </div>
+  <div class="success-banner" id="success">✓ 项目创建成功！正在跳转…</div>
+  <div class="form-body">
+    <div class="field" id="f-name">
+      <label>项目名称 <span style="color:#ef4444">*</span></label>
+      <input type="text" id="name" placeholder="例如：营销数据看板">
+      <div class="error-msg">项目名称不能为空</div>
+    </div>
+    <div class="field" id="f-team">
+      <label>所属团队 <span style="color:#ef4444">*</span></label>
+      <select id="team">
+        <option value="">选择团队…</option>
+        <option>设计</option>
+        <option>研发</option>
+        <option>产品</option>
+        <option>市场</option>
+      </select>
+      <div class="error-msg">请选择所属团队</div>
+    </div>
+    <div class="field">
+      <label>优先级</label>
+      <div class="radio-group">
+        <div class="radio-opt" onclick="selectPriority(this,'low')"><div class="radio-dot"></div>低</div>
+        <div class="radio-opt selected" onclick="selectPriority(this,'medium')"><div class="radio-dot"></div>中</div>
+        <div class="radio-opt" onclick="selectPriority(this,'high')"><div class="radio-dot"></div>高</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>开始日期</label>
+      <input type="date" id="date">
+    </div>
+    <div class="field">
+      <label>项目描述</label>
+      <textarea placeholder="简述项目目标…"></textarea>
+    </div>
+    <div class="field">
+      <label>标签</label>
+      <div class="tags-input" id="tags-box" onclick="document.getElementById('tag-input').focus()">
+        <span class="tag">UI/UX <span class="tag-x" onclick="removeTag(this)">×</span></span>
+        <span class="tag">前端 <span class="tag-x" onclick="removeTag(this)">×</span></span>
+        <input class="tags-inner" id="tag-input" placeholder="添加标签…">
+      </div>
+      <div class="help">按回车键添加标签</div>
+    </div>
+  </div>
+  <div class="form-footer">
+    <button class="btn btn-ghost">取消</button>
+    <button class="btn btn-primary" onclick="submit()">创建项目 →</button>
+  </div>
+</div>
+<script>
+function selectPriority(el,v){document.querySelectorAll('.radio-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected')}
+function removeTag(x){x.closest('.tag').remove()}
+document.getElementById('tag-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.value.trim()){
+    const t=document.createElement('span');t.className='tag';
+    t.innerHTML=`${e.target.value.trim()} <span class="tag-x" onclick="removeTag(this)">×</span>`;
+    document.getElementById('tags-box').insertBefore(t,e.target);e.target.value='';
+  }
+});
+function submit(){
+  let ok=true;
+  ['f-name','f-team'].forEach(id=>{
+    const f=document.getElementById(id);const inp=f.querySelector('input,select');
+    if(!inp.value.trim()){f.classList.add('has-error');ok=false}else f.classList.remove('has-error');
+  });
+  if(ok){document.getElementById('success').classList.add('show');document.querySelector('.form-body').style.opacity='.4'}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#1a1a2e;font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;color:#d0d8e8;font-size:13px;overflow:hidden}
+.topbar{height:38px;background:#12121e;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.logo{font-weight:700;font-size:13px;color:#a78bfa;letter-spacing:-.2px}
+.tb-sep{width:1px;height:16px;background:rgba(255,255,255,.08);margin:0 4px}
+.tab-group{display:flex;gap:1px}
+.pane-tab{padding:5px 10px;border-radius:5px;font-size:11px;cursor:pointer;color:#4a5568;transition:.1s}
+.pane-tab.active{background:rgba(167,139,250,.12);color:#a78bfa}
+.split-hint{margin-left:auto;font-size:11px;color:#4a5568}
+.split-hint span{color:#818cf8;font-size:10px;background:rgba(167,139,250,.1);border-radius:3px;padding:2px 6px}
+.split-container{flex:1;display:flex;overflow:hidden;position:relative}
+.pane{overflow:auto;position:relative}
+.pane::-webkit-scrollbar{width:4px;height:4px}
+.pane::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
+.pane-left{background:#13131f}
+.pane-right{background:#0f1118}
+.divider{width:5px;background:rgba(255,255,255,.04);cursor:col-resize;position:relative;flex-shrink:0;transition:background .1s;display:flex;align-items:center;justify-content:center}
+.divider:hover,.divider.dragging{background:rgba(167,139,250,.4)}
+.divider-handle{width:1px;height:40px;border-radius:1px;background:rgba(167,139,250,.4);transition:.1s}
+.divider:hover .divider-handle,.divider.dragging .divider-handle{background:#a78bfa;height:60px}
+.code-pane{padding:0;display:flex;flex-direction:column;height:100%}
+.pane-header{height:32px;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0}
+.ph-filename{font-size:11px;color:#8090a8}
+.ph-badge{font-size:9px;padding:2px 6px;border-radius:3px;background:rgba(16,185,129,.12);color:#10b981;font-weight:600}
+.code-body{flex:1;overflow:auto;display:flex}
+.code-gutter{width:40px;background:rgba(0,0,0,.15);padding:12px 0;text-align:right;flex-shrink:0}
+.ln{display:block;font-size:11.5px;color:#333a4d;font-family:'Courier New',monospace;line-height:1.8;padding-right:10px}
+.ln.hl{color:#606880;background:rgba(167,139,250,.06)}
+.code-content{flex:1;padding:12px 16px;font-family:'Courier New',monospace;font-size:12px;line-height:1.8}
+.cl{display:block;white-space:pre;color:#d0d8e8}
+.cl.hl{background:rgba(167,139,250,.06)}
+.kw{color:#c792ea} .fn{color:#82aaff} .str{color:#c3e88d} .cm{color:#546e7a;font-style:italic}
+.ty{color:#ffcb6b} .nm{color:#f78c6c} .op{color:#89ddff}
+.diff-pane{padding:0;display:flex;flex-direction:column;height:100%}
+.diff-body{flex:1;overflow:auto;padding:16px}
+.diff-line{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-family:'Courier New',monospace;font-size:12px;line-height:1.7}
+.dl-sign{width:16px;flex-shrink:0;text-align:center;font-weight:700}
+.dl-sign.add{color:#10b981} .dl-sign.rem{color:#ef4444} .dl-sign.ctx{color:#374151}
+.dl-num{width:30px;text-align:right;font-size:10px;color:#4a5568;flex-shrink:0}
+.dl-code{color:#d0d8e8}
+.dl-bg-add{background:rgba(16,185,129,.07);margin:0 -16px;padding:0 16px}
+.dl-bg-rem{background:rgba(239,68,68,.07);margin:0 -16px;padding:0 16px}
+.diff-header{font-size:11px;color:#4a5568;padding:8px 0 4px;border-bottom:1px solid rgba(255,255,255,.04);margin-bottom:4px;font-family:'Courier New',monospace}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="logo">分屏视图</span>
+  <div class="tb-sep"></div>
+  <div class="tab-group">
+    <div class="pane-tab active">源码 ↔ 差异</div>
+    <div class="pane-tab">编辑器 ↔ 预览</div>
+    <div class="pane-tab">文件对比</div>
+  </div>
+  <div class="split-hint">拖动分隔线调整宽度 · <span>50/50</span></div>
+</div>
+
+<div class="split-container" id="split-container">
+  <div class="pane pane-left" id="pane-left" style="width:50%">
+    <div class="code-pane">
+      <div class="pane-header">
+        <span class="ph-filename">useAgentOrchestrator.ts</span>
+        <span class="ph-badge">当前版本</span>
+      </div>
+      <div class="code-body">
+        <div class="code-gutter">
+          <span class="ln">1</span><span class="ln">2</span><span class="ln">3</span><span class="ln">4</span><span class="ln">5</span><span class="ln hl">6</span><span class="ln hl">7</span><span class="ln">8</span><span class="ln">9</span><span class="ln">10</span><span class="ln hl">11</span><span class="ln">12</span><span class="ln">13</span><span class="ln">14</span><span class="ln">15</span>
+        </div>
+        <div class="code-content">
+          <span class="cl"><span class="kw">import</span> <span class="op">{</span> useState<span class="op">,</span> useCallback <span class="op">}</span> <span class="kw">from</span> <span class="str">'react'</span></span>
+          <span class="cl"><span class="kw">import</span> <span class="kw">type</span> <span class="op">{</span> <span class="ty">AgentTask</span> <span class="op">}</span> <span class="kw">from</span> <span class="str">'../types'</span></span>
+          <span class="cl"></span>
+          <span class="cl"><span class="cm">// 主调度 Hook</span></span>
+          <span class="cl"><span class="kw">export function</span> <span class="fn">useAgentOrchestrator</span><span class="op">(</span></span>
+          <span class="cl hl">  maxConcurrent<span class="op">:</span> <span class="ty">number</span> <span class="op">=</span> <span class="nm">4</span></span>
+          <span class="cl hl"><span class="op">) {</span></span>
+          <span class="cl">  <span class="kw">const</span> <span class="op">[</span>tasks<span class="op">,</span> setTasks<span class="op">] =</span> <span class="fn">useState</span><span class="op">&lt;</span><span class="ty">AgentTask</span><span class="op">[]&gt;([])</span></span>
+          <span class="cl">  <span class="kw">const</span> <span class="op">[</span>running<span class="op">,</span> setRunning<span class="op">] =</span> <span class="fn">useState</span><span class="op">(</span><span class="nm">0</span><span class="op">)</span></span>
+          <span class="cl"></span>
+          <span class="cl hl">  <span class="kw">const</span> <span class="fn">dispatch</span> <span class="op">=</span> <span class="fn">useCallback</span><span class="op">(</span></span>
+          <span class="cl">    <span class="kw">async</span> <span class="op">(</span>task<span class="op">:</span> <span class="ty">AgentTask</span><span class="op">) => {</span></span>
+          <span class="cl">      <span class="kw">if</span> <span class="op">(</span>running <span class="op">&gt;=</span> maxConcurrent<span class="op">)</span> <span class="kw">return</span></span>
+          <span class="cl">      setRunning<span class="op">(</span>n <span class="op">=&gt;</span> n <span class="op">+</span> <span class="nm">1</span><span class="op">)</span></span>
+          <span class="cl">    <span class="op">},</span> <span class="op">[</span>running<span class="op">,</span> maxConcurrent<span class="op">])</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="divider" id="divider">
+    <div class="divider-handle"></div>
+  </div>
+  <div class="pane pane-right" id="pane-right" style="flex:1">
+    <div class="diff-pane">
+      <div class="pane-header">
+        <span class="ph-filename">useAgentOrchestrator.ts</span>
+        <span class="ph-badge" style="background:rgba(245,158,11,.12);color:#f59e0b">已变更</span>
+      </div>
+      <div class="diff-body">
+        <div class="diff-header">@@ -1,15 +1,18 @@ useAgentOrchestrator</div>
+        <div class="diff-line"><span class="dl-sign ctx">·</span><span class="dl-num">1</span><span class="dl-code"><span style="color:#c792ea">import</span> { useState, useCallback, <span style="color:#82aaff;font-weight:600">useRef</span> } <span style="color:#c792ea">from</span> <span style="color:#c3e88d">'react'</span></span></div>
+        <div class="diff-line"><span class="dl-sign ctx">·</span><span class="dl-num">2</span><span class="dl-code"><span style="color:#c792ea">import type</span> { <span style="color:#ffcb6b">AgentTask</span>, <span style="color:#ffcb6b;font-weight:600">AbortToken</span> } <span style="color:#c792ea">from</span> <span style="color:#c3e88d">'../types'</span></span></div>
+        <div class="diff-line"><span class="dl-sign ctx">·</span><span class="dl-num">3</span><span class="dl-code"></span></div>
+        <div class="diff-line dl-bg-rem"><span class="dl-sign rem">-</span><span class="dl-num">5</span><span class="dl-code" style="color:#ef4444;text-decoration:line-through">export function useAgentOrchestrator(</span></div>
+        <div class="diff-line dl-bg-rem"><span class="dl-sign rem">-</span><span class="dl-num">6</span><span class="dl-code" style="color:#ef4444;text-decoration:line-through">  maxConcurrent: number = 4</span></div>
+        <div class="diff-line dl-bg-rem"><span class="dl-sign rem">-</span><span class="dl-num">7</span><span class="dl-code" style="color:#ef4444;text-decoration:line-through">) {</span></div>
+        <div class="diff-line dl-bg-add"><span class="dl-sign add">+</span><span class="dl-num"></span><span class="dl-code" style="color:#10b981">export interface OrchestratorConfig {</span></div>
+        <div class="diff-line dl-bg-add"><span class="dl-sign add">+</span><span class="dl-num"></span><span class="dl-code" style="color:#10b981">  maxConcurrent: number</span></div>
+        <div class="diff-line dl-bg-add"><span class="dl-sign add">+</span><span class="dl-num"></span><span class="dl-code" style="color:#10b981">  timeout: number</span></div>
+        <div class="diff-line dl-bg-add"><span class="dl-sign add">+</span><span class="dl-num"></span><span class="dl-code" style="color:#10b981">}</span></div>
+        <div class="diff-line dl-bg-add"><span class="dl-sign add">+</span><span class="dl-num"></span><span class="dl-code" style="color:#10b981">export function useAgentOrchestrator(config: OrchestratorConfig) {</span></div>
+        <div class="diff-line"><span class="dl-sign ctx">·</span><span class="dl-num">8</span><span class="dl-code"><span style="color:#d0d8e8">  const [tasks, setTasks] = useState&lt;AgentTask[]&gt;([])</span></span></div>
+        <div class="diff-line"><span class="dl-sign ctx">·</span><span class="dl-num">9</span><span class="dl-code"><span style="color:#d0d8e8">  const [running, setRunning] = useState(0)</span></span></div>
+        <div class="diff-line dl-bg-add"><span class="dl-sign add">+</span><span class="dl-num"></span><span class="dl-code" style="color:#10b981">  const abortMap = useRef&lt;Map&lt;string, AbortToken&gt;&gt;(new Map())</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const container=document.getElementById('split-container');
+const paneLeft=document.getElementById('pane-left');
+const divider=document.getElementById('divider');
+let dragging=false,startX=0,startW=0;
+divider.addEventListener('mousedown',e=>{
+  dragging=true;startX=e.clientX;startW=paneLeft.offsetWidth;
+  divider.classList.add('dragging');document.body.style.cursor='col-resize';
+  e.preventDefault();
+});
+document.addEventListener('mousemove',e=>{
+  if(!dragging)return;
+  const w=Math.max(200,Math.min(container.offsetWidth-200,startW+(e.clientX-startX)));
+  paneLeft.style.width=w+'px';
+  const pct=Math.round(w/container.offsetWidth*100);
+  document.querySelector('.split-hint span').textContent=`${pct}/${100-pct}`;
+});
+document.addEventListener('mouseup',()=>{dragging=false;divider.classList.remove('dragging');document.body.style.cursor='';});
+</script>
+</body>
+</html>

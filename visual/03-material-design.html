@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F5F5F5;font-family:'Roboto',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;position:relative}
+.top-bar{position:fixed;top:0;left:0;right:0;height:56px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.1);display:flex;align-items:center;padding:0 20px;z-index:10}
+.top-bar-title{font-size:20px;font-weight:500;color:#212121;letter-spacing:.0125em}
+.card{background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.08),0 4px 20px rgba(0,0,0,.06);border-radius:4px;width:300px;overflow:hidden;margin-top:56px}
+.card-header{background:#1976D2;height:120px;display:flex;align-items:flex-end;padding:16px}
+.avatar{width:56px;height:56px;border-radius:50%;background:#0D47A1;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.card-body{padding:24px}
+h2{font-size:20px;font-weight:500;color:#212121;margin-bottom:4px}
+.role{font-size:14px;color:#757575;font-weight:400;margin-bottom:20px}
+.divider{height:1px;background:#E0E0E0;margin:0 -24px 20px}
+.stats{display:flex;gap:0}
+.stat{flex:1;text-align:center}
+.stat-n{font-size:22px;font-weight:700;color:#1976D2}
+.stat-l{font-size:11px;color:#9E9E9E;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.card-actions{padding:8px 16px;border-top:1px solid #F5F5F5;display:flex;gap:8px;justify-content:flex-end}
+.btn{padding:9px 16px;border:none;border-radius:4px;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:.2s}
+.btn-outline{background:none;color:#1976D2}
+.btn-outline:hover{background:rgba(25,118,210,.08)}
+.btn-fill{background:#1976D2;color:#fff}
+.btn-fill:hover{background:#1565C0;box-shadow:0 2px 8px rgba(25,118,210,.4)}
+.fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:#1976D2;color:#fff;border:none;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:.2s}
+.fab:hover{box-shadow:0 6px 20px rgba(0,0,0,.4);background:#1565C0}
+</style>
+</head>
+<body>
+<div class="top-bar"><span class="top-bar-title">个人资料</span></div>
+<div class="card">
+  <div class="card-header"><div class="avatar">陈</div></div>
+  <div class="card-body">
+    <h2>陈明</h2>
+    <div class="role">产品设计师 · 上海</div>
+    <div class="divider"></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n">142</div><div class="stat-l">项目</div></div>
+      <div class="stat"><div class="stat-n">98%</div><div class="stat-l">好评率</div></div>
+      <div class="stat"><div class="stat-n">8年</div><div class="stat-l">经验</div></div>
+    </div>
+  </div>
+  <div class="card-actions">
+    <button class="btn btn-outline">发消息</button>
+    <button class="btn btn-fill">关注</button>
+  </div>
+</div>
+<button class="fab">+</button>
+</body>
+</html>

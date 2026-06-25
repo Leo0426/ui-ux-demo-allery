@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Courier New',Courier,monospace;overflow:hidden}
+canvas{position:fixed;inset:0;opacity:.12;pointer-events:none}
+.terminal{border:1px solid #00ff00;width:480px;background:#000;box-shadow:0 0 20px rgba(0,255,0,.2);position:relative;z-index:10}
+.title-bar{background:#003300;padding:6px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #004400}
+.title{font-size:11px;color:#00aa00;letter-spacing:1px}
+.ml{margin-left:auto;font-size:10px;color:#004400}
+.body{padding:20px;min-height:300px}
+.line{font-size:12px;color:#00ff00;line-height:2;white-space:pre}
+.dim{color:#005500}
+.bright{color:#00ff00;font-weight:bold}
+.red{color:#ff0000}
+.yellow{color:#ffff00}
+.cyan{color:#00ffff}
+.prompt{display:flex;align-items:center;gap:0;margin-top:8px}
+.prompt-text{font-size:12px;color:#00aa00}
+.cursor{display:inline-block;width:8px;height:14px;background:#00ff00;animation:blink 1s step-end infinite;margin-left:2px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.progress-bar{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bar{flex:1;height:8px;background:#001100;border:1px solid #003300;overflow:hidden}
+.fill{height:100%;background:#00ff00}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="terminal">
+  <div class="title-bar"><span class="title">▶ 终端 — alex@codemind:~$</span><span class="ml">[●] 安全连接</span></div>
+  <div class="body">
+    <div class="line"><span class="dim">$</span> <span class="bright">codemind scan --target=./src --depth=5</span></div>
+    <div class="line"><span class="dim">[✓] 正在初始化神经扫描引擎...</span></div>
+    <div class="line"><span class="dim">[✓] 已加载 142 个模块</span></div>
+    <div class="line"><span class="cyan">[~] 正在扫描认证子系统...</span></div>
+    <div class="progress-bar"><span class="dim" style="font-size:11px;white-space:nowrap">[扫描]</span><div class="bar"><div class="fill" style="width:73%"></div></div><span class="dim" style="font-size:11px">73%</span></div>
+    <div class="line"><span class="yellow">[!] 警告：未验证输入 @ auth/token.ts:47</span></div>
+    <div class="line"><span class="red">[✗] 潜在 CVE-2024-1234 · 严重级别: 高危</span></div>
+    <div class="line"><span class="dim">[~] 正在比对 OWASP 数据库...</span></div>
+    <div class="line"></div>
+    <div class="line"><span class="dim">报告：3 个严重 · 7 个中等 · 12 个低危</span></div>
+    <div class="line"><span class="bright">输出已保存 → /reports/scan_1432.json</span></div>
+    <div class="prompt"><span class="prompt-text">alex@codemind:~$ </span><div class="cursor"></div></div>
+  </div>
+</div>
+<script>
+const c=document.getElementById('c');const ctx=c.getContext('2d');
+c.width=window.innerWidth;c.height=window.innerHeight;
+const cols=Math.floor(c.width/14);const drops=Array(cols).fill(0);
+const chars='01アイウエオカキクケコサシスセソ';
+function draw(){ctx.fillStyle='rgba(0,0,0,0.05)';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#00ff00';ctx.font='12px monospace';drops.forEach((y,i)=>{const ch=chars[Math.floor(Math.random()*chars.length)];ctx.fillText(ch,i*14,y*14);drops[i]=y>c.height/14&&Math.random()>.975?0:y+1});}
+setInterval(draw,50);
+</script>
+</body>
+</html>

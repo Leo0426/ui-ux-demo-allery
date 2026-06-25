@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07111e;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Courier New',monospace;color:#8ba4c0}
+.cockpit{width:540px;border:1px solid rgba(100,160,220,.2);background:rgba(5,15,30,.9)}
+.bar{background:rgba(0,40,80,.8);padding:8px 16px;border-bottom:1px solid rgba(100,160,220,.15);display:flex;align-items:center;gap:12px}
+.dot{width:8px;height:8px;border-radius:50%}
+.d1{background:#ff5f57} .d2{background:#febc2e} .d3{background:#28c840}
+.bar-title{font-size:11px;color:#4a7090;letter-spacing:2px;margin-left:4px}
+.bar-right{margin-left:auto;font-size:10px;color:#234}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;background:rgba(100,160,220,.1);margin-bottom:1px}
+.metric{background:#07111e;padding:14px 12px}
+.metric-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#3a5570;margin-bottom:6px}
+.metric-value{font-size:22px;font-weight:700;font-family:'Courier New',monospace;letter-spacing:-1px}
+.metric-unit{font-size:10px;color:#3a5570;margin-left:2px}
+.metric-delta{font-size:9px;margin-top:4px}
+.m1 .metric-value{color:#00d4ff} .m2 .metric-value{color:#00ff9d} .m3 .metric-value{color:#ffb547} .m4 .metric-value{color:#ff5e8a}
+.up{color:#00ff9d} .dn{color:#ff5e8a}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(100,160,220,.1)}
+.chart-box{background:#07111e;padding:14px}
+.chart-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#3a5570;margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:48px}
+.bar-item{flex:1;border-radius:1px;opacity:.8;transition:.2s}
+.bar-item:hover{opacity:1}
+.b-blue{background:#00d4ff} .b-green{background:#00ff9d} .b-yellow{background:#ffb547}
+.feed{background:#07111e;padding:14px 16px}
+.feed-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#3a5570;margin-bottom:10px}
+.event{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(100,160,220,.06);font-size:10px}
+.event:last-child{border:none}
+.ev-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.ev-time{color:#2a4060;flex-shrink:0;width:40px}
+.ev-text{color:#5a7898;flex:1}
+.ev-status{font-size:8px;padding:2px 5px;border-radius:2px}
+.ok{background:rgba(0,255,157,.1);color:#00ff9d} .warn{background:rgba(255,181,71,.1);color:#ffb547} .err{background:rgba(255,94,138,.1);color:#ff5e8a}
+</style>
+</head>
+<body>
+<div class="cockpit">
+  <div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><span class="bar-title">任务控制 · 集群-7</span><span class="bar-right">●直播 14:32:07</span></div>
+  <div class="grid">
+    <div class="metric m1"><div class="metric-label">吞吐量</div><div class="metric-value">4.7<span class="metric-unit">k/s</span></div><div class="metric-delta up">↑ 12%</div></div>
+    <div class="metric m2"><div class="metric-label">在线率</div><div class="metric-value">99.2<span class="metric-unit">%</span></div><div class="metric-delta up">↑ 稳定</div></div>
+    <div class="metric m3"><div class="metric-label">延迟</div><div class="metric-value">48<span class="metric-unit">ms</span></div><div class="metric-delta dn">↑ 4ms</div></div>
+    <div class="metric m4"><div class="metric-label">错误</div><div class="metric-value">3<span class="metric-unit">/时</span></div><div class="metric-delta up">↓ 60%</div></div>
+  </div>
+  <div class="chart-row">
+    <div class="chart-box">
+      <div class="chart-title">请求量 · 7天</div>
+      <div class="bars">
+        <div class="bar-item b-blue" style="height:55%"></div><div class="bar-item b-blue" style="height:70%"></div><div class="bar-item b-blue" style="height:60%"></div><div class="bar-item b-blue" style="height:85%"></div><div class="bar-item b-blue" style="height:75%"></div><div class="bar-item b-blue" style="height:90%"></div><div class="bar-item b-blue" style="height:100%"></div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">错误率 · 7天</div>
+      <div class="bars">
+        <div class="bar-item b-yellow" style="height:80%"></div><div class="bar-item b-yellow" style="height:60%"></div><div class="bar-item b-yellow" style="height:90%"></div><div class="bar-item b-yellow" style="height:40%"></div><div class="bar-item b-yellow" style="height:30%"></div><div class="bar-item b-yellow" style="height:20%"></div><div class="bar-item b-green" style="height:10%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="feed">
+    <div class="feed-title">事件日志</div>
+    <div class="event"><div class="ev-dot" style="background:#00ff9d"></div><span class="ev-time">14:31</span><span class="ev-text">版本 v2.4.1 部署完成 · prod-cn-east</span><span class="ev-status ok">正常</span></div>
+    <div class="event"><div class="ev-dot" style="background:#ffb547"></div><span class="ev-time">14:28</span><span class="ev-text">内存阈值 80% · node-12</span><span class="ev-status warn">警告</span></div>
+    <div class="event"><div class="ev-dot" style="background:#ff5e8a"></div><span class="ev-time">14:19</span><span class="ev-text">批处理任务-47 超时 · 重试 3/3</span><span class="ev-status err">错误</span></div>
+  </div>
+</div>
+</body>
+</html>

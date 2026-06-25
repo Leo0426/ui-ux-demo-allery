@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f6fa;font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;color:#1a2030;font-size:13px;overflow:hidden}
+.header{height:48px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.logo{font-weight:800;font-size:14px;color:#1a2030;letter-spacing:-.3px}
+.workflow-name{font-size:13px;color:#374151;padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;font-weight:500}
+.header-actions{margin-left:auto;display:flex;gap:8px}
+.btn{padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:.15s}
+.btn-ghost{background:#f3f4f6;color:#374151;border:1px solid #e5e7eb}
+.btn-ghost:hover{background:#e9ecef}
+.btn-primary{background:#635BFF;color:#fff;box-shadow:0 2px 8px rgba(99,91,255,.3)}
+.btn-primary:hover{background:#5251e5}
+.layout{flex:1;display:flex;overflow:hidden}
+/* Step library */
+.library{width:220px;background:#fff;border-right:1px solid #e5e7eb;padding:0;overflow-y:auto;flex-shrink:0}
+.library::-webkit-scrollbar{width:3px}.library::-webkit-scrollbar-thumb{background:#e5e7eb}
+.lib-section{padding:12px 12px 4px;font-size:10px;font-weight:600;color:#9ca3af;letter-spacing:.1em;text-transform:uppercase;border-top:1px solid #f0f0f0}
+.lib-section:first-child{border:none}
+.lib-item{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;transition:.1s;border-radius:0}
+.lib-item:hover{background:#f9fafb}
+.lib-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.lib-name{font-size:12px;color:#374151;font-weight:500}
+.lib-desc{font-size:10px;color:#9ca3af;margin-top:1px}
+/* Canvas */
+.canvas-area{flex:1;overflow:auto;background:#f0f2f8;position:relative}
+.canvas-area::-webkit-scrollbar{width:6px;height:6px}.canvas-area::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+/* dot grid */
+.canvas-area::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,#c8d0e0 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+.workflow-canvas{padding:30px;min-width:700px;min-height:500px;position:relative}
+/* Flow nodes */
+.flow-row{display:flex;align-items:center;gap:0;margin-bottom:0}
+.flow-node{display:flex;flex-direction:column;align-items:center;position:relative}
+.fn-box{background:#fff;border:2px solid #e5e7eb;border-radius:10px;padding:14px 16px;width:160px;cursor:pointer;transition:.2s;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.fn-box:hover{border-color:#635BFF;box-shadow:0 4px 16px rgba(99,91,255,.12);transform:translateY(-1px)}
+.fn-box.active{border-color:#635BFF;box-shadow:0 0 0 3px rgba(99,91,255,.1),0 4px 16px rgba(99,91,255,.15)}
+.fn-box.done{border-color:#10b981}
+.fn-box.error{border-color:#ef4444}
+.fn-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:8px;flex-shrink:0}
+.fn-title{font-size:12px;font-weight:700;color:#1a2030;margin-bottom:3px}
+.fn-meta{font-size:10px;color:#9ca3af;line-height:1.4}
+.fn-status{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;border:2px solid #fff}
+/* Arrow connector */
+.fn-arrow{display:flex;align-items:center;padding:0 4px;color:#d1d5db;font-size:16px;margin-top:-20px}
+.fn-arrow.active{color:#635BFF}
+.fn-label-below{font-size:9px;color:#9ca3af;margin-top:6px;text-align:center;font-weight:600;letter-spacing:.06em}
+/* Add button */
+.add-step{width:36px;height:36px;border-radius:50%;background:#fff;border:2px dashed #d1d5db;display:flex;align-items:center;justify-content:center;font-size:16px;color:#9ca3af;cursor:pointer;transition:.15s;margin-top:-20px;flex-shrink:0}
+.add-step:hover{border-color:#635BFF;color:#635BFF;background:#f5f3ff}
+/* Right panel */
+.props-panel{width:240px;background:#fff;border-left:1px solid #e5e7eb;padding:0;flex-shrink:0;display:flex;flex-direction:column}
+.pp-header{padding:14px 14px 10px;border-bottom:1px solid #f0f0f0;font-size:12px;font-weight:700;color:#374151}
+.pp-body{flex:1;overflow-y:auto;padding:12px}
+.pp-field{margin-bottom:14px}
+.pp-label{font-size:11px;font-weight:600;color:#6b7280;margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.pp-input{width:100%;padding:8px 10px;border:1.5px solid #e5e7eb;border-radius:6px;font-size:12px;font-family:inherit;outline:none;color:#374151;transition:.15s}
+.pp-input:focus{border-color:#635BFF;box-shadow:0 0 0 2px rgba(99,91,255,.1)}
+select.pp-input{cursor:pointer}
+.pp-toggle{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.toggle{width:34px;height:18px;border-radius:9px;background:#e5e7eb;cursor:pointer;position:relative;transition:.2s;flex-shrink:0}
+.toggle.on{background:#635BFF}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{left:18px}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="logo">工作流构建器</span>
+  <div class="workflow-name">CodeMind：自动化审查流水线</div>
+  <div class="header-actions">
+    <button class="btn btn-ghost">▶ 运行</button>
+    <button class="btn btn-primary">保存</button>
+  </div>
+</div>
+<div class="layout">
+  <!-- 步骤库 -->
+  <div class="library">
+    <div class="lib-section">触发器</div>
+    <div class="lib-item"><div class="lib-icon" style="background:#fef3c7">⚡</div><div><div class="lib-name">PR 开启时</div><div class="lib-desc">GitHub 触发器</div></div></div>
+    <div class="lib-item"><div class="lib-icon" style="background:#dbeafe">⏰</div><div><div class="lib-name">定时触发</div><div class="lib-desc">基于 Cron</div></div></div>
+    <div class="lib-section">分析</div>
+    <div class="lib-item"><div class="lib-icon" style="background:#ede9fe">🔍</div><div><div class="lib-name">代码扫描</div><div class="lib-desc">AI 代码分析</div></div></div>
+    <div class="lib-item"><div class="lib-icon" style="background:#d1fae5">🧪</div><div><div class="lib-name">运行测试</div><div class="lib-desc">执行测试套件</div></div></div>
+    <div class="lib-item"><div class="lib-icon" style="background:#fee2e2">🔐</div><div><div class="lib-name">安全扫描</div><div class="lib-desc">SAST 检查</div></div></div>
+    <div class="lib-section">动作</div>
+    <div class="lib-item"><div class="lib-icon" style="background:#f3f4f6">📬</div><div><div class="lib-name">发送 Slack</div><div class="lib-desc">通知频道</div></div></div>
+    <div class="lib-item"><div class="lib-icon" style="background:#fef3c7">📝</div><div><div class="lib-name">发布评论</div><div class="lib-desc">GitHub PR 评论</div></div></div>
+    <div class="lib-item"><div class="lib-icon" style="background:#d1fae5">✅</div><div><div class="lib-name">批准 PR</div><div class="lib-desc">自动批准</div></div></div>
+    <div class="lib-section">逻辑</div>
+    <div class="lib-item"><div class="lib-icon" style="background:#f0fdf4">⑂</div><div><div class="lib-name">条件判断</div><div class="lib-desc">条件分支</div></div></div>
+    <div class="lib-item"><div class="lib-icon" style="background:#faf5ff">⟳</div><div><div class="lib-name">重试</div><div class="lib-desc">失败时重试</div></div></div>
+  </div>
+  <!-- 画布 -->
+  <div class="canvas-area">
+    <div class="workflow-canvas">
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="fn-box done" onclick="selectStep(0)">
+            <div class="fn-icon" style="background:#fef3c7">⚡</div>
+            <div class="fn-title">PR 开启时</div>
+            <div class="fn-meta">GitHub · codemind-core</div>
+            <div class="fn-status" style="background:#10b981">✓</div>
+          </div>
+          <div class="fn-label-below">触发器</div>
+        </div>
+        <div class="fn-arrow active">→</div>
+        <div class="flow-node">
+          <div class="fn-box done" onclick="selectStep(1)">
+            <div class="fn-icon" style="background:#ede9fe">🔍</div>
+            <div class="fn-title">AI 代码扫描</div>
+            <div class="fn-meta">检查质量与模式</div>
+            <div class="fn-status" style="background:#10b981">✓</div>
+          </div>
+          <div class="fn-label-below">分析</div>
+        </div>
+        <div class="fn-arrow active">→</div>
+        <div class="flow-node">
+          <div class="fn-box active" onclick="selectStep(2)">
+            <div class="fn-icon" style="background:#d1fae5">🧪</div>
+            <div class="fn-title">运行测试</div>
+            <div class="fn-meta">jest --coverage · 阈值 80%</div>
+            <div class="fn-status" style="background:#f59e0b">…</div>
+          </div>
+          <div class="fn-label-below">验证</div>
+        </div>
+        <div class="fn-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-box" onclick="selectStep(3)">
+            <div class="fn-icon" style="background:#f0fdf4">⑂</div>
+            <div class="fn-title">检查结果</div>
+            <div class="fn-meta">通过 / 失败分支</div>
+          </div>
+          <div class="fn-label-below">逻辑</div>
+        </div>
+        <div class="fn-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-box" onclick="selectStep(4)">
+            <div class="fn-icon" style="background:#f3f4f6">📬</div>
+            <div class="fn-title">通知团队</div>
+            <div class="fn-meta">Slack #dev-review</div>
+          </div>
+          <div class="fn-label-below">动作</div>
+        </div>
+        <div class="fn-arrow">→</div>
+        <div class="add-step" title="添加步骤">+</div>
+      </div>
+    </div>
+  </div>
+  <!-- 属性面板 -->
+  <div class="props-panel">
+    <div class="pp-header" id="pp-title">运行测试 — 配置</div>
+    <div class="pp-body">
+      <div class="pp-field"><div class="pp-label">步骤名称</div><input class="pp-input" value="运行测试"></div>
+      <div class="pp-field"><div class="pp-label">命令</div><input class="pp-input" value="npm test -- --coverage"></div>
+      <div class="pp-field"><div class="pp-label">覆盖率阈值</div><input class="pp-input" value="80" type="number"></div>
+      <div class="pp-field"><div class="pp-label">超时时间</div>
+        <select class="pp-input"><option>5 分钟</option><option selected>10 分钟</option><option>30 分钟</option></select>
+      </div>
+      <div class="pp-field"><div class="pp-label">选项</div>
+        <div class="pp-toggle"><span style="font-size:12px;color:#374151">覆盖率不足时失败</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="pp-toggle"><span style="font-size:12px;color:#374151">缓存依赖</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="pp-toggle"><span style="font-size:12px;color:#374151">并行运行</span><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const stepNames=['PR 开启时','AI 代码扫描','运行测试','检查结果','通知团队'];
+function selectStep(i){
+  document.querySelectorAll('.fn-box').forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.getElementById('pp-title').textContent=stepNames[i]+' — 配置';
+}
+</script>
+</body>
+</html>

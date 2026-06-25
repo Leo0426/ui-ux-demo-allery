@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f0f4f8;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;color:#1a2030;font-size:13px}
+.header{height:48px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;padding:0 20px;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.04);flex-shrink:0}
+.logo{font-weight:800;font-size:15px;color:#1a2030;letter-spacing:-.3px}
+.sprint-tag{background:#f0f4ff;border:1px solid #c7d2fe;border-radius:6px;padding:4px 10px;font-size:11px;color:#635BFF;font-weight:600}
+.board-meta{font-size:12px;color:#9ca3af;margin-left:auto}
+.board{flex:1;display:flex;gap:14px;padding:20px;overflow-x:auto;overflow-y:hidden}
+.board::-webkit-scrollbar{height:6px}.board::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:3px}
+.col{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:10px}
+.col-header{display:flex;align-items:center;gap:8px;padding:0 2px 4px}
+.col-title{font-size:13px;font-weight:700;color:#374151}
+.col-count{font-size:11px;background:#f3f4f6;color:#6b7280;border-radius:10px;padding:1px 7px;font-weight:600}
+.col-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.col-body{flex:1;border-radius:10px;padding:8px;min-height:400px;transition:.15s}
+.col-body.drag-over{background:rgba(99,91,255,.06);outline:2px dashed rgba(99,91,255,.25)}
+.card{background:#fff;border-radius:8px;border:1.5px solid #f0f0f0;padding:12px;cursor:grab;transition:box-shadow .15s,border-color .15s,transform .15s;margin-bottom:8px;position:relative;user-select:none}
+.card:last-child{margin-bottom:0}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);border-color:#e0e0e0;transform:translateY(-1px)}
+.card.dragging{opacity:.4;transform:rotate(2deg);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.card-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;margin-bottom:8px}
+.card-title{font-size:13px;font-weight:600;color:#1a2030;line-height:1.4;margin-bottom:10px}
+.card-footer{display:flex;align-items:center;gap:8px}
+.card-avatar{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0}
+.card-assignee{font-size:11px;color:#9ca3af;flex:1}
+.card-priority{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600}
+.ph{color:#4a5568} .pm{color:#d97706;background:#fef3c7} .pl{color:#059669;background:#d1fae5}
+.add-card{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;color:#9ca3af;font-size:12px;cursor:pointer;transition:.1s;border:1.5px dashed transparent}
+.add-card:hover{background:#f9fafb;border-color:#e5e7eb;color:#6b7280}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="logo">看板</span>
+  <div class="sprint-tag">迭代 12 · 6月17–30日</div>
+  <span class="board-meta">拖拽卡片至各列</span>
+</div>
+<div class="board" id="board"></div>
+<script>
+const COLS=[
+  {id:'todo',title:'待处理',color:'#e5e7eb',dot:'#9ca3af',cards:[
+    {id:'c1',title:'持续负载下 TaskQueue 存在内存泄漏',tag:'缺陷',tagC:'#fee2e2',tagT:'#dc2626',assignee:'王磊',ac:'#f59e0b',priority:'p-h',pLabel:'高'},
+    {id:'c2',title:'为 dispatch() 超时边界用例编写测试',tag:'测试',tagC:'#dbeafe',tagT:'#1d4ed8',assignee:'刘洋',ac:'#10b981',priority:'p-m',pLabel:'中'},
+    {id:'c3',title:'更新依赖图可视化',tag:'功能',tagC:'#d1fae5',tagT:'#065f46',assignee:'陈明',ac:'#635BFF',priority:'p-l',pLabel:'低'},
+  ]},
+  {id:'inprog',title:'进行中',color:'#ede9fe',dot:'#7c3aed',cards:[
+    {id:'c4',title:'重构 useAgentOrchestrator Hook',tag:'重构',tagC:'#ede9fe',tagT:'#7c3aed',assignee:'陈明',ac:'#635BFF',priority:'p-h',pLabel:'高'},
+    {id:'c5',title:'为 AgentPool 添加 AbortController 支持',tag:'功能',tagC:'#d1fae5',tagT:'#065f46',assignee:'刘洋',ac:'#10b981',priority:'p-m',pLabel:'中'},
+  ]},
+  {id:'review',title:'审核中',color:'#fef3c7',dot:'#d97706',cards:[
+    {id:'c6',title:'提取 OrchestratorConfig 接口',tag:'重构',tagC:'#ede9fe',tagT:'#7c3aed',assignee:'王磊',ac:'#f59e0b',priority:'p-m',pLabel:'中'},
+  ]},
+  {id:'done',title:'已完成',color:'#d1fae5',dot:'#10b981',cards:[
+    {id:'c7',title:'使用 GitHub Actions 配置 CI/CD 流水线',tag:'运维',tagC:'#f3f4f6',tagT:'#374151',assignee:'陈明',ac:'#635BFF',priority:'p-l',pLabel:'低'},
+    {id:'c8',title:'实现语义化版本管理',tag:'运维',tagC:'#f3f4f6',tagT:'#374151',assignee:'刘洋',ac:'#10b981',priority:'p-l',pLabel:'低'},
+  ]},
+];
+const pColors={'p-h':'background:#fee2e2;color:#dc2626','p-m':'background:#fef3c7;color:#d97706','p-l':'background:#d1fae5;color:#059669'};
+
+let dragging=null,srcCol=null;
+
+function cardHTML(c){
+  return `<div class="card" draggable="true" id="${c.id}" ondragstart="dragStart(event,'${c.id}')" ondragend="dragEnd(event)">
+    <span class="card-tag" style="background:${c.tagC};color:${c.tagT}">${c.tag}</span>
+    <div class="card-title">${c.title}</div>
+    <div class="card-footer">
+      <div class="card-avatar" style="background:${c.ac}">${c.assignee[0]}</div>
+      <span class="card-assignee">${c.assignee}</span>
+      <span class="card-priority" style="${pColors[c.priority]}">${c.pLabel}</span>
+    </div>
+  </div>`;
+}
+
+function render(){
+  document.getElementById('board').innerHTML=COLS.map(col=>`
+    <div class="col">
+      <div class="col-header">
+        <div class="col-dot" style="background:${col.dot}"></div>
+        <span class="col-title">${col.title}</span>
+        <span class="col-count">${col.cards.length}</span>
+      </div>
+      <div class="col-body" id="col-${col.id}" style="background:${col.color}22;border:1px solid ${col.color}"
+        ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event,'${col.id}')">
+        ${col.cards.map(cardHTML).join('')}
+      </div>
+      <div class="add-card">+ 添加卡片</div>
+    </div>`).join('');
+}
+
+function dragStart(e,id){
+  dragging=id;
+  srcCol=COLS.find(c=>c.cards.some(x=>x.id===id));
+  setTimeout(()=>document.getElementById(id).classList.add('dragging'),0);
+  e.dataTransfer.effectAllowed='move';
+}
+function dragEnd(e){
+  dragging=null;srcCol=null;
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('dragging'));
+  document.querySelectorAll('.col-body').forEach(b=>b.classList.remove('drag-over'));
+}
+function dragOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function dragLeave(e){e.currentTarget.classList.remove('drag-over');}
+function drop(e,colId){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if(!dragging||!srcCol)return;
+  const dest=COLS.find(c=>c.id===colId);
+  if(!dest||dest===srcCol)return;
+  const cardIdx=srcCol.cards.findIndex(c=>c.id===dragging);
+  if(cardIdx<0)return;
+  const [card]=srcCol.cards.splice(cardIdx,1);
+  dest.cards.unshift(card);
+  render();
+}
+render();
+</script>
+</body>
+</html>

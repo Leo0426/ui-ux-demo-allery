@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse 80% 60% at 50% 30%,#1a1040 0%,#0a0a18 60%,#08080f 100%);font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d0d8e8;position:relative;overflow:hidden}
+/* Ambient orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;opacity:.4}
+.orb1{width:400px;height:400px;background:#3d1d8a;top:-80px;left:-80px}
+.orb2{width:300px;height:300px;background:#0c3a6e;bottom:-60px;right:50px}
+.orb3{width:200px;height:200px;background:#1a0f4a;top:40%;left:30%}
+.container{z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:680px;padding:0 24px}
+.eyebrow{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#a78bfa;font-weight:600;margin-bottom:16px;opacity:.8}
+h1{font-size:42px;font-weight:800;text-align:center;letter-spacing:-.03em;line-height:1.1;margin-bottom:10px;background:linear-gradient(135deg,#e0d0ff 0%,#c4b5fd 40%,#93c5fd 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{font-size:16px;color:#6b7280;text-align:center;margin-bottom:36px;line-height:1.55}
+/* Main input */
+.prompt-wrap{width:100%;position:relative;margin-bottom:16px}
+.prompt-box{width:100%;background:rgba(255,255,255,.06);backdrop-filter:blur(20px);border:1.5px solid rgba(167,139,250,.3);border-radius:16px;padding:16px 54px 16px 18px;font-size:15px;color:#e0e8f8;font-family:inherit;outline:none;resize:none;min-height:54px;max-height:160px;line-height:1.6;transition:.2s;caret-color:#a78bfa}
+.prompt-box::placeholder{color:#4a5568}
+.prompt-box:focus{border-color:#a78bfa;background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(167,139,250,.12),0 8px 32px rgba(0,0,0,.3)}
+.send-fab{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#635BFF,#a78bfa);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;transition:.15s;box-shadow:0 4px 14px rgba(99,91,255,.4)}
+.send-fab:hover{transform:scale(1.06);box-shadow:0 6px 20px rgba(99,91,255,.5)}
+.send-fab:disabled{background:rgba(255,255,255,.08);box-shadow:none;cursor:not-allowed}
+/* Suggestion pills */
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:32px}
+.pill{padding:8px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;font-size:12px;color:#c0cce0;cursor:pointer;transition:.15s;backdrop-filter:blur(8px);font-weight:500}
+.pill:hover{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.3);color:#c4b5fd;transform:translateY(-1px)}
+/* Features row */
+.features{display:flex;gap:20px;font-size:11px;color:#4a5568;margin-top:0}
+.feature{display:flex;align-items:center;gap:5px}
+.feature-dot{width:5px;height:5px;border-radius:50%}
+/* Result panel */
+.result{width:100%;background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px 20px;margin-top:20px;display:none;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.result-icon{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#635BFF,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0}
+.result-title{font-size:13px;font-weight:600;color:#c4b5fd}
+.result-text{font-size:13px;color:#9ca3af;line-height:1.7}
+.result-text strong{color:#d0d8e8;font-weight:600}
+.typing-cursor{display:inline-block;width:2px;height:14px;background:#a78bfa;border-radius:1px;animation:blink 1s step-end infinite;vertical-align:middle}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="container">
+  <div class="eyebrow">CodeMind AI</div>
+  <h1>你想构建什么？</h1>
+  <div class="sub">用自然语言描述你的任务，我会分析你的代码库，<br>找到相关文件，并帮你实现它。</div>
+  <div class="prompt-wrap">
+    <textarea class="prompt-box" id="prompt" placeholder="例如：为智能体池添加基于 AbortController 的取消支持…" rows="2" oninput="autoResize(this)"></textarea>
+    <button class="send-fab" id="send-btn" onclick="submit()">➤</button>
+  </div>
+  <div class="pills">
+    <div class="pill" onclick="setPill(this)">🔍 查找内存泄漏</div>
+    <div class="pill" onclick="setPill(this)">✍️ 为 dispatch() 编写测试</div>
+    <div class="pill" onclick="setPill(this)">🔀 重构 useAgentOrchestrator</div>
+    <div class="pill" onclick="setPill(this)">📊 解释调用图</div>
+    <div class="pill" onclick="setPill(this)">🐛 调试 TaskQueue 崩溃</div>
+    <div class="pill" onclick="setPill(this)">📝 生成 API 文档</div>
+  </div>
+  <div class="features">
+    <div class="feature"><div class="feature-dot" style="background:#a78bfa"></div>语义代码搜索</div>
+    <div class="feature"><div class="feature-dot" style="background:#60a5fa"></div>跨文件上下文</div>
+    <div class="feature"><div class="feature-dot" style="background:#34d399"></div>支持自动执行</div>
+    <div class="feature"><div class="feature-dot" style="background:#f59e0b"></div>类型感知</div>
+  </div>
+  <div class="result" id="result">
+    <div class="result-header"><div class="result-icon">✦</div><div class="result-title" id="result-title"></div></div>
+    <div class="result-text" id="result-body"></div>
+  </div>
+</div>
+<script>
+const replies={
+  '查找内存泄漏':'<strong>发现 2 处潜在内存泄漏</strong>。<br><br>1. <code style="color:#c4b5fd">TaskQueue.ts:87</code> — <code>enqueue()</code> 中添加的事件监听器在任务完成后未被移除。<br>2. <code style="color:#c4b5fd">AgentPool.ts:134</code> — 智能体销毁时定时器未清除。<br><br>建议：在 done 回调中调用 <code>cleanup()</code>。',
+  '为 dispatch() 编写测试':'<strong>已为 <code style="color:#c4b5fd">useAgentOrchestrator.dispatch()</code> 生成 4 个测试用例</strong>：<br><br>✓ 并发数未达上限时正常派发任务<br>✓ 达到最大并发时任务进入队列<br>✓ 任务失败时正确处理并递减运行计数<br>✓ 遵守 OrchestratorConfig 中的超时配置',
+  '重构 useAgentOrchestrator':'<strong><code style="color:#c4b5fd">useAgentOrchestrator.ts</code> 的重构方案</strong>：<br><br>1. 提取重试逻辑 → <code>retryWithBackoff()</code> 工具函数<br>2. 将 AbortController map 移入独立 Hook <code>useAbortMap</code><br>3. 改进 TS 泛型：<code>AgentTask&lt;T&gt;</code> 带类型化返回值<br>4. 为公共 API 添加 JSDoc',
+  '解释调用图':'<strong>项目调用图摘要</strong>：<br><br>入口：<code style="color:#c4b5fd">useAgentOrchestrator</code> → 派发至 <code>AgentPool</code> → 展开至 <code>BaseAgent.execute()</code> → 入队 <code>TaskQueue</code>。<br><br>检测到 1 处循环依赖：<code>TaskQueue ↔ AgentPool</code>',
+  '调试 TaskQueue 崩溃':'<strong>TaskQueue 崩溃的可能根因</strong>：<br><br>在任务执行途中调用 <code style="color:#c4b5fd">drain()</code> 时发生崩溃。内部队列数组在异步迭代过程中被修改，导致读取到 undefined。<br><br>修复方案：在迭代前对队列做快照：<code>const batch = [...this._queue.splice(0, limit)]</code>',
+  '生成 API 文档':'<strong>已为 12 个公共函数生成 JSDoc</strong>。<br><br>主要新增：<code>useAgentOrchestrator</code>、<code>AgentPool.dispatch</code>、<code>TaskQueue.enqueue</code> 以及 <code>types/index.ts</code> 中所有导出类型。<br><br>运行 <code>typedoc --out docs/api</code> 生成 HTML 文档站点。',
+};
+function autoResize(el){el.style.height='';el.style.height=Math.min(el.scrollHeight,160)+'px'}
+function setPill(el){const prompt=document.getElementById('prompt');prompt.value=el.textContent.replace(/^[^\s]+ /,'');autoResize(prompt);prompt.focus()}
+function submit(){
+  const txt=document.getElementById('prompt').value.trim();
+  if(!txt)return;
+  const key=Object.keys(replies).find(k=>txt.toLowerCase().includes(k.toLowerCase()))||Object.keys(replies)[Math.floor(Math.random()*Object.keys(replies).length)];
+  const result=document.getElementById('result');
+  const body=document.getElementById('result-body');
+  const title=document.getElementById('result-title');
+  title.textContent='处理中："'+txt.slice(0,40)+(txt.length>40?'…':'')+'"';
+  body.innerHTML='<span class="typing-cursor"></span>';
+  result.style.display='block';
+  setTimeout(()=>{body.innerHTML=replies[key]},1200);
+}
+document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
+</script>
+</body>
+</html>

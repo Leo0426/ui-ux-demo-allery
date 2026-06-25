@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#0e0e1a;font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;color:#d0d8e8;font-size:13px;overflow:hidden}
+.titlebar{height:38px;background:#08080f;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.logo{font-weight:800;font-size:13px;color:#a78bfa;letter-spacing:-.2px}
+.view-toggle{display:flex;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:2px;gap:2px;margin:0 auto}
+.vt-btn{padding:4px 12px;border-radius:6px;font-size:11px;cursor:pointer;color:#6b7280;transition:.15s;font-weight:500}
+.vt-btn.active{background:rgba(167,139,250,.15);color:#a78bfa}
+.vt-btn:hover:not(.active){color:#a0b0c8}
+.tb-right{display:flex;gap:6px;align-items:center}
+.tb-btn{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;color:#6b7280;transition:.1s}
+.tb-btn:hover{background:rgba(255,255,255,.08);color:#a0b0c8}
+/* Main layout */
+.main{flex:1;display:flex;overflow:hidden}
+/* Chat panel */
+.chat-panel{width:320px;border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;flex-shrink:0;background:#0a0a16}
+.chat-header{height:40px;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0}
+.ch-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#635BFF,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex-shrink:0}
+.ch-name{font-size:12px;font-weight:600;color:#c0cce0}
+.ch-status{font-size:10px;color:#10b981;margin-left:2px}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chat-msgs::-webkit-scrollbar{width:3px}.chat-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08)}
+.cmsg{max-width:85%}
+.cmsg.user{align-self:flex-end}
+.cm-bubble{padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.55}
+.cmsg.ai .cm-bubble{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:3px 10px 10px 10px;color:#c0cce0}
+.cmsg.user .cm-bubble{background:rgba(99,91,255,.2);border:1px solid rgba(99,91,255,.3);border-radius:10px 3px 10px 10px;color:#e0e8f8}
+.cm-time{font-size:9px;color:#4a5568;padding:2px 4px;margin-top:3px}
+.cmsg.user .cm-time{text-align:right}
+.chat-input-area{padding:10px 12px;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.ci-row{display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 6px 6px 12px;transition:.15s}
+.ci-row:focus-within{border-color:rgba(167,139,250,.3);background:rgba(255,255,255,.06)}
+.ci-input{flex:1;background:none;border:none;outline:none;font-size:12px;color:#d0d8e8;font-family:inherit;caret-color:#a78bfa}
+.ci-input::placeholder{color:#4a5568}
+.ci-send{width:26px;height:26px;border-radius:7px;background:rgba(167,139,250,.2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#a78bfa;transition:.1s}
+.ci-send:hover{background:rgba(167,139,250,.35)}
+/* Canvas panel */
+.canvas-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.canvas-toolbar{height:40px;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0}
+.tool-btn{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;color:#6b7280;transition:.1s;border:1px solid transparent}
+.tool-btn:hover{background:rgba(255,255,255,.06);color:#a0b0c8}
+.tool-btn.active{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.2);color:#a78bfa}
+.tool-sep{width:1px;height:18px;background:rgba(255,255,255,.06)}
+.canvas-area{flex:1;overflow:hidden;position:relative;background:rgba(255,255,255,.01)}
+/* Dot grid */
+.canvas-area::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.08) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+/* Sticky notes on canvas */
+.sticky{position:absolute;border-radius:10px;padding:14px;cursor:grab;transition:box-shadow .15s;font-size:12px;line-height:1.5;min-width:160px;max-width:220px}
+.sticky:hover{box-shadow:0 8px 32px rgba(0,0,0,.4)!important}
+.sticky-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px;opacity:.7}
+.sticky-text{color:rgba(0,0,0,.7);font-weight:500}
+.connection-line{position:absolute;pointer-events:none}
+.canvas-hint{position:absolute;bottom:12px;right:14px;font-size:10px;color:#374151;background:rgba(0,0,0,.3);border-radius:6px;padding:5px 10px}
+/* AI annotation overlay */
+.ai-note{position:absolute;background:rgba(99,91,255,.12);border:1px solid rgba(99,91,255,.3);border-radius:8px;padding:8px 12px;font-size:11px;color:#a78bfa;max-width:180px;line-height:1.5;cursor:default}
+.ai-note::before{content:'✦';margin-right:5px;font-size:10px}
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <span class="logo">HybridSpace</span>
+  <div class="view-toggle">
+    <div class="vt-btn active">对话 + 画布</div>
+    <div class="vt-btn">仅对话</div>
+    <div class="vt-btn">仅画布</div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-btn">⊞</div>
+    <div class="tb-btn">↗</div>
+  </div>
+</div>
+<div class="main">
+  <!-- 对话面板 -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="ch-avatar">✦</div>
+      <div><div class="ch-name">CodeMind AI</div></div>
+      <div class="ch-status">● 在线</div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="cmsg ai"><div class="cm-bubble">你好！我已加载你的项目，可以在画布上看到<strong>智能体架构</strong>。你想深入了解哪部分？</div><div class="cm-time">10:21</div></div>
+      <div class="cmsg user"><div class="cm-bubble">帮我画出 TaskQueue 和 AgentPool 的连接关系</div><div class="cm-time">10:22</div></div>
+      <div class="cmsg ai"><div class="cm-bubble">已在画布上添加连接！<strong>TaskQueue</strong> 是 <strong>AgentPool</strong> 的依赖——池子把任务送入队列，队列负责管理执行顺序和并发背压。</div><div class="cm-time">10:22</div></div>
+      <div class="cmsg user"><div class="cm-bubble">为什么会有内存泄漏？</div><div class="cm-time">10:24</div></div>
+      <div class="cmsg ai"><div class="cm-bubble"><code style="background:rgba(255,255,255,.08);padding:1px 4px;border-radius:3px">enqueue()</code> 中添加的事件监听器在任务完成后仍然保留。我已在画布的紫色标注处标记了这个位置。</div><div class="cm-time">10:24</div></div>
+    </div>
+    <div class="chat-input-area">
+      <div class="ci-row">
+        <input class="ci-input" id="ci" placeholder="询问关于画布的问题…" onkeydown="chatEnter(event)">
+        <button class="ci-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+  <!-- 画布面板 -->
+  <div class="canvas-panel">
+    <div class="canvas-toolbar">
+      <div class="tool-btn active" title="选择">↖</div>
+      <div class="tool-btn" title="移动">✥</div>
+      <div class="tool-btn" title="便签">🗒</div>
+      <div class="tool-btn" title="连接">↗</div>
+      <div class="tool-sep"></div>
+      <div class="tool-btn" title="放大">+</div>
+      <div class="tool-btn" title="缩小">−</div>
+      <div class="tool-btn" title="适应">⊡</div>
+      <div class="tool-sep"></div>
+      <span style="font-size:11px;color:#4a5568;margin-left:4px">智能体架构图</span>
+      <span style="margin-left:auto;font-size:10px;color:#4a5568">100%</span>
+    </div>
+    <div class="canvas-area" id="canvas">
+      <!-- SVG 连线 -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+        <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="rgba(167,139,250,.4)"/></marker></defs>
+        <line x1="196" y1="110" x2="360" y2="110" stroke="rgba(167,139,250,.3)" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="430" y1="140" x2="430" y2="210" stroke="rgba(167,139,250,.3)" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="280" y1="140" x2="280" y2="260" stroke="rgba(167,139,250,.3)" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="196" y1="290" x2="360" y2="290" stroke="rgba(239,68,68,.25)" stroke-width="1.5" stroke-dasharray="4,3"/>
+      </svg>
+      <!-- 节点 -->
+      <div class="sticky" style="left:40px;top:80px;background:#ede9fe;border:1.5px solid #c4b5fd;box-shadow:0 4px 16px rgba(99,91,255,.2)">
+        <div class="sticky-label" style="color:#7c3aed">Hook</div>
+        <div class="sticky-text" style="font-weight:700;font-size:13px;color:#1a1a2e">useAgentOrchestrator</div>
+        <div style="font-size:10px;color:#7c3aed;margin-top:4px">maxConcurrent: 4 · timeout: 30s</div>
+      </div>
+      <div class="sticky" style="left:360px;top:80px;background:#dbeafe;border:1.5px solid #93c5fd;box-shadow:0 4px 16px rgba(59,130,246,.2)">
+        <div class="sticky-label" style="color:#1d4ed8">类</div>
+        <div class="sticky-text" style="font-weight:700;font-size:13px;color:#1a1a2e">AgentPool</div>
+        <div style="font-size:10px;color:#1d4ed8;margin-top:4px">dispatch · cancel · status</div>
+      </div>
+      <div class="sticky" style="left:360px;top:210px;background:#d1fae5;border:1.5px solid #6ee7b7;box-shadow:0 4px 16px rgba(16,185,129,.2)">
+        <div class="sticky-label" style="color:#065f46">类</div>
+        <div class="sticky-text" style="font-weight:700;font-size:13px;color:#1a1a2e">TaskQueue</div>
+        <div style="font-size:10px;color:#065f46;margin-top:4px">enqueue · drain · size</div>
+      </div>
+      <div class="sticky" style="left:120px;top:260px;background:#fef3c7;border:1.5px solid #fcd34d;box-shadow:0 4px 16px rgba(245,158,11,.2)">
+        <div class="sticky-label" style="color:#92400e">抽象类</div>
+        <div class="sticky-text" style="font-weight:700;font-size:13px;color:#1a1a2e">BaseAgent</div>
+        <div style="font-size:10px;color:#92400e;margin-top:4px">execute · cancel · status</div>
+      </div>
+      <!-- AI 标注 -->
+      <div class="ai-note" style="left:360px;top:340px">内存泄漏：任务完成时监听器未清理</div>
+      <div class="canvas-hint">拖拽平移 · 滚轮缩放 · 点击节点查看详情</div>
+    </div>
+  </div>
+</div>
+<script>
+const replies=[
+  '我已在画布上高亮显示。依赖关系从左到右流动——Hook 控制池子，池子使用队列。',
+  '好问题！BaseAgent 是抽象基类，所有智能体类型都继承它并实现 <code>execute()</code> 方法。',
+  '虚线红线表示 TaskQueue 和 AgentPool 之间存在循环依赖风险，可能导致初始化顺序问题。',
+  '我已在画布上添加了标注。问题出在 <strong>enqueue()</strong> 方法中——需要我展示修复方案吗？',
+];
+let ri=0;
+function sendChat(){
+  const inp=document.getElementById('ci');
+  const txt=inp.value.trim();if(!txt)return;
+  const msgs=document.getElementById('chat-msgs');
+  const um=document.createElement('div');um.className='cmsg user';
+  um.innerHTML=`<div class="cm-bubble">${txt}</div><div class="cm-time">刚刚</div>`;
+  msgs.appendChild(um);inp.value='';msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const am=document.createElement('div');am.className='cmsg ai';
+    am.innerHTML=`<div class="cm-bubble">${replies[ri%replies.length]}</div><div class="cm-time">刚刚</div>`;
+    msgs.appendChild(am);msgs.scrollTop=msgs.scrollHeight;ri++;
+  },900);
+}
+function chatEnter(e){if(e.key==='Enter')sendChat()}
+</script>
+</body>
+</html>

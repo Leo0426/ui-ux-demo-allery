@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui,sans-serif;padding:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:500px}
+.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);transition:.2s;cursor:pointer}
+.card:hover{box-shadow:0 4px 12px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.06);transform:translateY(-2px)}
+.card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px}
+.card-label{font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.card-value{font-size:32px;font-weight:700;color:#1e293b;margin-bottom:6px}
+.card-change{font-size:12px;font-weight:500}
+.up{color:#10b981}.down{color:#ef4444}
+.c1 .card-icon{background:#eff6ff;} .c2 .card-icon{background:#f0fdf4;} .c3 .card-icon{background:#faf5ff;} .c4 .card-icon{background:#fff7ed;}
+.bar{display:flex;gap:3px;align-items:flex-end;height:32px;margin-top:12px}
+.b{width:100%;border-radius:2px 2px 0 0;background:#e2e8f0}
+.c1 .b.hi{background:#3b82f6} .c2 .b.hi{background:#10b981} .c3 .b.hi{background:#8b5cf6} .c4 .b.hi{background:#f59e0b}
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="card c1">
+    <div class="card-icon">📁</div>
+    <div class="card-label">项目总数</div>
+    <div class="card-value">142</div>
+    <div class="card-change up">↑ 本月增长 12%</div>
+    <div class="bar"><div class="b" style="height:40%"></div><div class="b" style="height:60%"></div><div class="b" style="height:45%"></div><div class="b hi" style="height:80%"></div><div class="b" style="height:55%"></div><div class="b hi" style="height:100%"></div></div>
+  </div>
+  <div class="card c2">
+    <div class="card-icon">👥</div>
+    <div class="card-label">活跃用户</div>
+    <div class="card-value">28</div>
+    <div class="card-change up">↑ 本周增长 5%</div>
+    <div class="bar"><div class="b" style="height:50%"></div><div class="b" style="height:70%"></div><div class="b hi" style="height:90%"></div><div class="b" style="height:60%"></div><div class="b hi" style="height:100%"></div><div class="b" style="height:75%"></div></div>
+  </div>
+  <div class="card c3">
+    <div class="card-icon">✅</div>
+    <div class="card-label">完成率</div>
+    <div class="card-value">87%</div>
+    <div class="card-change up">↑ 较上周增长 3%</div>
+    <div class="bar"><div class="b hi" style="height:65%"></div><div class="b" style="height:80%"></div><div class="b" style="height:70%"></div><div class="b hi" style="height:100%"></div><div class="b" style="height:85%"></div><div class="b" style="height:90%"></div></div>
+  </div>
+  <div class="card c4">
+    <div class="card-icon">⏰</div>
+    <div class="card-label">已逾期</div>
+    <div class="card-value">3</div>
+    <div class="card-change down">↓ 较昨日减少 2 项</div>
+    <div class="bar"><div class="b hi" style="height:100%"></div><div class="b" style="height:70%"></div><div class="b hi" style="height:80%"></div><div class="b" style="height:50%"></div><div class="b" style="height:40%"></div><div class="b hi" style="height:30%"></div></div>
+  </div>
+</div>
+</body>
+</html>

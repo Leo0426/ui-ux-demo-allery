@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f6fa;font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;color:#1a2030;font-size:14px}
+.header{height:52px;background:#fff;border-bottom:1px solid #eaedf0;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ai-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#635BFF,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:15px}
+.ai-info .name{font-weight:700;font-size:14px;color:#1a2030}
+.ai-info .status{font-size:11px;color:#10b981;display:flex;align-items:center;gap:4px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#10b981}
+.header-actions{margin-left:auto;display:flex;gap:6px}
+.hbtn{width:32px;height:32px;border-radius:8px;background:#f3f4f6;border:1px solid #eaedf0;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;color:#6b7280;transition:.1s}
+.hbtn:hover{background:#e9ecef}
+.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.messages::-webkit-scrollbar{width:4px}.messages::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:2px}
+.msg{display:flex;gap:10px;max-width:80%}
+.msg.user{flex-direction:row-reverse;align-self:flex-end}
+.msg-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:2px}
+.msg-body{display:flex;flex-direction:column;gap:4px}
+.msg.user .msg-body{align-items:flex-end}
+.bubble{padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.55;max-width:380px}
+.msg.ai .bubble{background:#fff;color:#1a2030;border:1px solid #eaedf0;border-radius:4px 16px 16px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.msg.user .bubble{background:#635BFF;color:#fff;border-radius:16px 4px 16px 16px}
+.msg-time{font-size:10px;color:#b0bec5;padding:0 4px}
+.code-block{background:#1a1a2e;border-radius:8px;padding:10px 14px;margin:8px 0 0;font-family:'Courier New',monospace;font-size:12px;color:#c3e88d;line-height:1.6}
+.typing{display:flex;align-items:center;gap:4px;padding:12px 16px;background:#fff;border:1px solid #eaedf0;border-radius:4px 16px 16px 16px;width:fit-content;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:#b0bec5;animation:bounce .9s infinite ease-in-out}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.suggestions{display:flex;gap:8px;padding:8px 20px;overflow-x:auto;flex-shrink:0}
+.suggestions::-webkit-scrollbar{height:0}
+.suggestion-pill{padding:7px 14px;background:#fff;border:1px solid #eaedf0;border-radius:20px;font-size:12px;color:#635BFF;cursor:pointer;white-space:nowrap;transition:.15s;flex-shrink:0;font-weight:500}
+.suggestion-pill:hover{background:#f5f3ff;border-color:#a78bfa;box-shadow:0 1px 4px rgba(99,91,255,.1)}
+.input-area{padding:12px 20px 16px;background:#fff;border-top:1px solid #eaedf0;flex-shrink:0}
+.input-row{display:flex;gap:10px;align-items:flex-end;background:#f5f6fa;border:1.5px solid #e5e7eb;border-radius:16px;padding:8px 8px 8px 16px;transition:.15s}
+.input-row:focus-within{border-color:#635BFF;box-shadow:0 0 0 3px rgba(99,91,255,.1);background:#fff}
+.input-textarea{flex:1;background:none;border:none;outline:none;resize:none;font-size:14px;font-family:inherit;color:#1a2030;max-height:120px;line-height:1.5}
+.input-textarea::placeholder{color:#b0bec5}
+.send-btn{width:36px;height:36px;border-radius:10px;background:#635BFF;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#fff;transition:.15s;flex-shrink:0}
+.send-btn:hover{background:#5251e5}
+.send-btn:disabled{background:#e5e7eb;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="ai-avatar">✨</div>
+  <div class="ai-info">
+    <div class="name">CodeMind AI</div>
+    <div class="status"><div class="status-dot"></div>在线 · GPT-4o-mini</div>
+  </div>
+  <div class="header-actions">
+    <div class="hbtn">🗑</div>
+    <div class="hbtn">⋯</div>
+  </div>
+</div>
+
+<div class="messages" id="messages">
+  <div class="msg ai">
+    <div class="msg-avatar" style="background:linear-gradient(135deg,#635BFF,#a78bfa);color:#fff">✨</div>
+    <div class="msg-body">
+      <div class="bubble">你好，李明！我是 CodeMind AI，可以帮你分析代码、排查 Bug、编写测试，或解释复杂的代码模式。今天想从哪里开始？</div>
+      <div class="msg-time">刚刚</div>
+    </div>
+  </div>
+  <div class="msg user">
+    <div class="msg-avatar" style="background:#635BFF;color:#fff">李</div>
+    <div class="msg-body">
+      <div class="bubble">能帮我解释一下 TaskQueue.ts 里的内存泄漏吗？</div>
+      <div class="msg-time">10:24</div>
+    </div>
+  </div>
+  <div class="msg ai">
+    <div class="msg-avatar" style="background:linear-gradient(135deg,#635BFF,#a78bfa);color:#fff">✨</div>
+    <div class="msg-body">
+      <div class="bubble">当然！<strong>TaskQueue.ts</strong> 中的内存泄漏原因是：在 <code style="background:#f3f4f6;padding:1px 5px;border-radius:3px;font-family:monospace;font-size:12px">enqueue()</code> 方法中添加的事件监听器，在任务进入 <code style="background:#f3f4f6;padding:1px 5px;border-radius:3px;font-family:monospace;font-size:12px">done</code> 状态后从未被移除。<br><br>修复方法是在完成回调中调用 <code style="background:#f3f4f6;padding:1px 5px;border-radius:3px;font-family:monospace;font-size:12px">removeEventListener()</code>：
+        <div class="code-block">task.on('complete', () => {
+  this.cleanup(task.id) // ← 添加这一行
+  setRunning(n => n - 1)
+})</div>
+      </div>
+      <div class="msg-time">10:24</div>
+    </div>
+  </div>
+</div>
+
+<div class="suggestions">
+  <div class="suggestion-pill" onclick="sendSuggestion(this)">在上下文中展示修复方案</div>
+  <div class="suggestion-pill" onclick="sendSuggestion(this)">为此生成测试用例</div>
+  <div class="suggestion-pill" onclick="sendSuggestion(this)">还有类似的 Bug 吗？</div>
+  <div class="suggestion-pill" onclick="sendSuggestion(this)">解释事件监听器的生命周期</div>
+</div>
+
+<div class="input-area">
+  <div class="input-row">
+    <textarea class="input-textarea" id="msg-input" rows="1" placeholder="随时提问关于代码的问题…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<script>
+const msgs=document.getElementById('messages');
+let responding=false;
+
+const aiReplies=[
+  "这是在上下文中的效果。关键改动是将清理逻辑提取为专用方法，以便在不同的任务生命周期事件中复用。",
+  "已生成 3 个测试用例，分别覆盖正常完成路径、异常路径和并发执行场景。需要我再添加超时处理的边界用例吗？",
+  "发现了 2 处类似问题：一处在 `AgentPool.ts` 第 87 行，另一处在 `useAgentOrchestrator.ts` 第 34 行。两者都存在添加监听器但未跟踪移除的相同模式。",
+  "Node.js EventEmitter 中的事件监听器会持续存在，直到被显式移除。在循环或工厂函数内调用 `.on()` 时，每次调用都会新增一个监听器，而不会替换之前的——这正是泄漏的根源。"
+];
+let replyIdx=0;
+
+function scrollBottom(){msgs.scrollTop=msgs.scrollHeight}
+function addMsg(text,type){
+  const div=document.createElement('div');
+  div.className=`msg ${type}`;
+  const isAI=type==='ai';
+  div.innerHTML=`<div class="msg-avatar" style="background:${isAI?'linear-gradient(135deg,#635BFF,#a78bfa)':'#635BFF'};color:#fff">${isAI?'✨':'李'}</div><div class="msg-body"><div class="bubble">${text}</div><div class="msg-time">刚刚</div></div>`;
+  msgs.appendChild(div);scrollBottom();
+}
+function showTyping(){
+  const t=document.createElement('div');t.className='msg ai';t.id='typing-msg';
+  t.innerHTML=`<div class="msg-avatar" style="background:linear-gradient(135deg,#635BFF,#a78bfa);color:#fff">✨</div><div class="msg-body"><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  msgs.appendChild(t);scrollBottom();
+}
+function removeTyping(){const t=document.getElementById('typing-msg');if(t)t.remove()}
+
+function sendMsg(){
+  if(responding)return;
+  const inp=document.getElementById('msg-input');
+  const txt=inp.value.trim();if(!txt)return;
+  addMsg(txt,'user');inp.value='';inp.style.height='';
+  responding=true;document.getElementById('send-btn').disabled=true;
+  showTyping();
+  setTimeout(()=>{
+    removeTyping();
+    const reply=aiReplies[replyIdx%aiReplies.length];replyIdx++;
+    addMsg(reply,'ai');
+    responding=false;document.getElementById('send-btn').disabled=false;
+  },1500+Math.random()*800);
+}
+function sendSuggestion(el){
+  if(responding)return;
+  const txt=el.textContent;
+  addMsg(txt,'user');
+  responding=true;document.getElementById('send-btn').disabled=true;
+  showTyping();
+  setTimeout(()=>{
+    removeTyping();
+    const reply=aiReplies[replyIdx%aiReplies.length];replyIdx++;
+    addMsg(reply,'ai');
+    responding=false;document.getElementById('send-btn').disabled=false;
+  },1400+Math.random()*700);
+}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function autoResize(el){el.style.height='';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+</script>
+</body>
+</html>

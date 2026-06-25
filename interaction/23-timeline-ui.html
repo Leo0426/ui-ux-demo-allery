@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f6fa;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;color:#1a2030;font-size:13px}
+.header{height:52px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.logo{font-weight:800;font-size:15px;color:#1a2030;letter-spacing:-.4px}
+.logo span{color:#635BFF}
+.header-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.search-box{display:flex;align-items:center;gap:8px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;padding:6px 12px;font-size:12px;color:#9ca3af;cursor:text}
+.content{max-width:760px;margin:0 auto;padding:28px 20px;width:100%}
+.page-title{font-size:24px;font-weight:800;color:#1a2030;letter-spacing:-.5px;margin-bottom:4px}
+.page-sub{font-size:13px;color:#9ca3af;margin-bottom:24px}
+/* Filter bar */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;align-items:center}
+.filter-pill{padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;transition:.15s;font-weight:500;border:1.5px solid #e5e7eb;background:#fff;color:#6b7280}
+.filter-pill:hover{border-color:#c7d2fe;color:#635BFF}
+.filter-pill.active{background:#635BFF;color:#fff;border-color:#635BFF;box-shadow:0 2px 8px rgba(99,91,255,.2)}
+.filter-sep{width:1px;height:20px;background:#e5e7eb;margin:0 2px}
+.date-select{padding:5px 10px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:12px;color:#374151;font-family:inherit;outline:none;cursor:pointer;background:#fff}
+/* Timeline */
+.timeline{position:relative}
+.timeline::before{content:'';position:absolute;left:18px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#635BFF,#a78bfa,rgba(99,91,255,.1));border-radius:1px}
+.month-divider{display:flex;align-items:center;gap:12px;margin:24px 0 16px;padding-left:0}
+.md-dot{width:36px;height:16px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.md-dot::before{content:'';width:10px;height:10px;border-radius:50%;background:#e5e7eb;border:2px solid #fff;box-shadow:0 0 0 2px #e5e7eb;display:block}
+.md-label{font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.1em}
+.tl-item{display:flex;gap:16px;margin-bottom:16px;position:relative}
+.tl-item:hover .tl-card{border-color:#c7d2fe;box-shadow:0 4px 16px rgba(99,91,255,.08)}
+.tl-left{width:36px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+.tl-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.1);flex-shrink:0}
+.tl-card{flex:1;background:#fff;border:1.5px solid #f0f0f0;border-radius:10px;padding:14px 16px;transition:.15s;cursor:pointer}
+.tc-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.tc-type{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.tc-date{font-size:11px;color:#9ca3af;margin-left:auto}
+.tc-title{font-size:14px;font-weight:700;color:#1a2030;margin-bottom:6px;line-height:1.3}
+.tc-body{font-size:12px;color:#6b7280;line-height:1.6;margin-bottom:10px}
+.tc-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tc-author{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b7280}
+.tc-avatar{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0}
+.tc-tag{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;background:#f3f4f6;color:#6b7280}
+.tc-expand{font-size:11px;color:#635BFF;font-weight:600;cursor:pointer;margin-left:auto}
+.tc-extra{font-size:12px;color:#374151;margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f0;display:none;line-height:1.6}
+.tc-extra.show{display:block}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="logo">Code<span>Mind</span></span>
+  <div class="header-right">
+    <div class="search-box">🔍 搜索历史…</div>
+  </div>
+</div>
+<div class="content">
+  <div class="page-title">项目时间轴</div>
+  <div class="page-sub">codemind-core · 活动历史</div>
+  <div class="filter-bar">
+    <div class="filter-pill active" onclick="filter('all',this)">全部</div>
+    <div class="filter-pill" onclick="filter('commit',this)">提交</div>
+    <div class="filter-pill" onclick="filter('deploy',this)">部署</div>
+    <div class="filter-pill" onclick="filter('ai',this)">AI 事件</div>
+    <div class="filter-pill" onclick="filter('bug',this)">缺陷</div>
+    <div class="filter-sep"></div>
+    <select class="date-select"><option>全部时间</option><option selected>本月</option><option>最近 7 天</option></select>
+  </div>
+  <div class="timeline" id="timeline"></div>
+</div>
+<script>
+const events=[
+  {date:'今天 10:24',type:'ai',typeLabel:'AI 事件',typeBg:'#ede9fe',typeC:'#7c3aed',icon:'✨',iconBg:'#ede9fe',
+   title:'自动检测到 TaskQueue 中的内存泄漏',body:'CodeMind AI 扫描 AgentPool.ts 时在 enqueue() 方法第 87 行发现事件监听器泄漏，已生成自动修复建议。',
+   author:'CodeMind AI',ac:'#a78bfa',tags:['P0','自动检测'],
+   extra:'在 enqueue() 中注册的事件监听器，在任务转为完成状态后未被移除。在持续负载下，这导致堆内存无限增长。修复方案：在完成回调中调用 cleanup(task.id)。'},
+  {date:'今天 9:15',type:'commit',typeLabel:'提交',typeBg:'#dbeafe',typeC:'#1d4ed8',icon:'📝',iconBg:'#dbeafe',
+   title:'feat: 提取 OrchestratorConfig 接口',body:'将内联配置参数移入独立的 TypeScript 接口，提升可复用性和文档可读性。',
+   author:'陈明',ac:'#635BFF',tags:['TypeScript','重构'],
+   extra:'此更改使 OrchestratorConfig 可供 Hook 的外部消费者使用，同时为所有配置属性添加了完整的 JSDoc 注释。'},
+  {date:'昨天 16:02',type:'deploy',typeLabel:'部署',typeBg:'#d1fae5',typeC:'#065f46',icon:'🚀',iconBg:'#d1fae5',
+   title:'部署至生产环境 · v1.4.2',body:'成功部署至生产环境，所有健康检查通过，P50 延迟稳定在 42ms。',
+   author:'CI/CD',ac:'#10b981',tags:['生产环境','v1.4.2'],
+   extra:'部署耗时 3 分 12 秒。回滚窗口：24 小时。监控：CPU 18%，内存 412MB，错误率 0.02%。'},
+  {date:'昨天 13:30',type:'bug',typeLabel:'缺陷',typeBg:'#fee2e2',typeC:'#dc2626',icon:'🐛',iconBg:'#fee2e2',
+   title:'Issue #140：并发派发中的竞态条件',body:'王磊报告：当已有最大并发数的智能体运行时，在同一事件循环 tick 内再次派发，检查会触发两次。',
+   author:'王磊',ac:'#f59e0b',tags:['并发','待处理'],
+   extra:'复现步骤：在 config.maxConcurrent=4 时同时派发 4 个任务，然后再派发 1 个，running 计数器会短暂显示 5。根本原因：useState 的批量更新机制。'},
+  {date:'6月22日',type:'commit',typeLabel:'提交',typeBg:'#dbeafe',typeC:'#1d4ed8',icon:'📝',iconBg:'#dbeafe',
+   title:'fix: 移除 TaskQueue 中的过期监听器',body:'在任务完成回调中添加了 cleanup() 调用，修复了 Issue #138 中的内存泄漏。',
+   author:'刘洋',ac:'#10b981',tags:['修复','内存'],
+   extra:'同时添加了测试，确保每次任务完成时 cleanup 只被调用一次，覆盖成功和失败两种路径。'},
+  {date:'6月20日',type:'ai',typeLabel:'AI 事件',typeBg:'#ede9fe',typeC:'#7c3aed',icon:'✨',iconBg:'#ede9fe',
+   title:'CodeMind 生成了 12 条 JSDoc',body:'AI 文档智能体对 codemind-core 的公共 API 进行了处理，为 useAgentOrchestrator、AgentPool 和 TaskQueue 生成了 JSDoc。',
+   author:'文档智能体',ac:'#a78bfa',tags:['文档','AI'],
+   extra:'文档覆盖率从 14% 提升至 89%。智能体还标记了 3 个返回类型模糊、需要人工注释的函数。'},
+];
+let activeFilter='all';
+function filter(f,el){
+  activeFilter=f;
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function toggle(id){
+  const el=document.getElementById('ex-'+id);
+  el.classList.toggle('show');
+  const btn=document.getElementById('tb-'+id);
+  btn.textContent=el.classList.contains('show')?'收起':'展开';
+}
+function render(){
+  const filtered=activeFilter==='all'?events:events.filter(e=>e.type===activeFilter);
+  let html='';
+  let lastDate='';
+  filtered.forEach((e,i)=>{
+    const d=e.date.startsWith('今天')?'今天':e.date.startsWith('昨天')?'昨天':e.date.split(' ')[0];
+    if(d!==lastDate){
+      html+=`<div class="month-divider"><div class="md-dot"></div><div class="md-label">${d}</div></div>`;
+      lastDate=d;
+    }
+    html+=`<div class="tl-item">
+      <div class="tl-left"><div class="tl-icon" style="background:${e.iconBg}">${e.icon}</div></div>
+      <div class="tl-card">
+        <div class="tc-header">
+          <span class="tc-type" style="background:${e.typeBg};color:${e.typeC}">${e.typeLabel}</span>
+          <span class="tc-date">${e.date}</span>
+        </div>
+        <div class="tc-title">${e.title}</div>
+        <div class="tc-body">${e.body}</div>
+        <div class="tc-meta">
+          <div class="tc-author"><div class="tc-avatar" style="background:${e.ac}">${e.author[0]}</div>${e.author}</div>
+          ${e.tags.map(t=>`<span class="tc-tag">${t}</span>`).join('')}
+          <span class="tc-expand" id="tb-${i}" onclick="toggle(${i})">展开</span>
+        </div>
+        <div class="tc-extra" id="ex-${i}">${e.extra}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('timeline').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>

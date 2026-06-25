@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;justify-content:center;padding:60px 24px;min-height:100vh;color:#1a1a1a}
+.page{max-width:560px;width:100%}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:#aaa;margin-bottom:32px}
+.bc-sep{color:#ddd}
+.page-icon{font-size:56px;margin-bottom:16px;line-height:1}
+h1{font-size:36px;font-weight:700;letter-spacing:-.5px;color:#1a1a1a;margin-bottom:8px;line-height:1.2}
+.page-meta{display:flex;align-items:center;gap:12px;font-size:13px;color:#aaa;margin-bottom:28px;flex-wrap:wrap}
+.page-meta-item{display:flex;align-items:center;gap:5px}
+.page-meta-item span:first-child{color:#ccc;font-size:12px}
+hr.notion-hr{border:none;border-top:1px solid #f0f0f0;margin:20px 0}
+.block{padding:4px 2px;border-radius:3px;font-size:15px;line-height:1.7;color:#37352f;transition:.1s;cursor:text}
+.block:hover{background:#f7f6f3}
+.block.h2{font-size:18px;font-weight:600;margin-top:20px;margin-bottom:4px;color:#1a1a1a}
+.block.quote{border-left:3px solid #e0e0e0;padding-left:16px;color:#666;font-style:italic}
+.block.bullet{padding-left:24px;position:relative;color:#37352f}
+.block.bullet::before{content:'•';position:absolute;left:8px;color:#aaa}
+.block.toggle{padding-left:24px;position:relative;cursor:pointer}
+.block.toggle::before{content:'▶';position:absolute;left:6px;font-size:10px;color:#aaa;top:6px}
+.block.callout{background:#f7f6f3;border-radius:4px;padding:12px 14px;display:flex;gap:10px;font-size:14px}
+.callout-icon{flex-shrink:0}
+.block-wrapper{position:relative}
+.block-add{display:none;position:absolute;left:-24px;top:50%;transform:translateY(-50%);width:20px;height:20px;align-items:center;justify-content:center;color:#ccc;font-size:16px;cursor:pointer}
+.block-wrapper:hover .block-add{display:flex}
+.block-wrapper:hover .block-add:hover{color:#666}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb"><span>工作区</span><span class="bc-sep">›</span><span>设计</span><span class="bc-sep">›</span><span style="color:#666">陈明的主页</span></div>
+  <div class="page-icon">👤</div>
+  <h1>陈明</h1>
+  <div class="page-meta">
+    <div class="page-meta-item"><span>👥</span><span>产品设计师</span></div>
+    <div class="page-meta-item"><span>📍</span><span>上海</span></div>
+    <div class="page-meta-item"><span>⭐</span><span>142 个项目</span></div>
+  </div>
+  <hr class="notion-hr">
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block h2">关于</div></div>
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block">热爱设计的产品设计师，拥有 8 年经验，专注于打造兼顾美感与实用性的数字体验。</div></div>
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block callout"><span class="callout-icon">💡</span><span>目前正接受 2025 年第三季度的自由职业合作机会。</span></div></div>
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block h2">技能</div></div>
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block bullet">Figma、Sketch、Adobe XD</div></div>
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block bullet">用户研究与可用性测试</div></div>
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block bullet">React / TypeScript（具备实践经验）</div></div>
+  <div class="block-wrapper"><span class="block-add">+</span><div class="block toggle">查看完整作品集 →</div></div>
+</div>
+</body>
+</html>

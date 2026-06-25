@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1e1e1e;font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden;color:#cccccc;font-size:13px}
+.titlebar{height:30px;background:#3c3c3c;display:flex;align-items:center;padding:0 12px;gap:16px;flex-shrink:0}
+.menu-item{font-size:12px;color:#cccccc;cursor:pointer;padding:0 6px}
+.menu-item:hover{background:rgba(255,255,255,.1)}
+.tb-title{margin:0 auto;font-size:12px;color:#cccccc;opacity:.8}
+.workspace{display:flex;flex:1;overflow:hidden}
+.activity-bar{width:44px;background:#333333;display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;flex-shrink:0;border-right:1px solid rgba(255,255,255,.06)}
+.act-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border-radius:4px;opacity:.6;transition:.15s;position:relative}
+.act-icon:hover,.act-icon.active{opacity:1}
+.act-icon.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;background:#fff;border-radius:0 2px 2px 0;margin-left:-2px}
+.sidebar{width:200px;background:#252526;border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-header{padding:8px 12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#bbbbbb;font-weight:600;border-bottom:1px solid rgba(255,255,255,.04)}
+.file-tree{flex:1;overflow:y:auto;padding:4px 0}
+.tree-item{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;font-size:12px;color:#cccccc;transition:.1s}
+.tree-item:hover{background:rgba(255,255,255,.06)}
+.tree-item.active{background:#094771;color:#fff}
+.tree-indent{width:12px;flex-shrink:0}
+.tree-icon{font-size:12px;flex-shrink:0}
+.editor-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tabs{height:35px;background:#2d2d2d;display:flex;overflow:hidden;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.tab{display:flex;align-items:center;gap:6px;padding:0 14px;height:100%;cursor:pointer;font-size:12px;color:#969696;border-right:1px solid rgba(255,255,255,.06);transition:.1s;white-space:nowrap;flex-shrink:0}
+.tab:hover{background:rgba(255,255,255,.04)}
+.tab.active{background:#1e1e1e;color:#fff;border-bottom:1px solid #1e1e1e}
+.tab-close{opacity:0;font-size:12px}
+.tab:hover .tab-close{opacity:1}
+.code-view{flex:1;overflow:auto;display:flex;background:#1e1e1e}
+.gutter{width:48px;background:#1e1e1e;padding:12px 0;text-align:right;flex-shrink:0;border-right:1px solid rgba(255,255,255,.04)}
+.ln{display:block;font-size:12px;color:#555;font-family:'Courier New',monospace;line-height:1.7;padding-right:12px}
+.ln.hl{color:#888}
+.code{flex:1;padding:12px 16px;font-family:'Courier New',monospace;font-size:12.5px;line-height:1.7}
+.cl{display:block;white-space:pre}
+.cl.hl{background:rgba(255,255,255,.04)}
+.kw{color:#569cd6} .fn{color:#dcdcaa} .str{color:#ce9178} .cm{color:#6a9955;font-style:italic} .ty{color:#4ec9b0} .nm{color:#b5cea8} .pt{color:#d4d4d4}
+.panel{height:160px;background:#1e1e1e;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0;display:flex;flex-direction:column}
+.panel-tabs{display:flex;height:30px;background:#2d2d2d;flex-shrink:0}
+.panel-tab{padding:0 14px;height:100%;display:flex;align-items:center;font-size:11px;color:#969696;cursor:pointer;border-right:1px solid rgba(255,255,255,.04);transition:.1s}
+.panel-tab.active{background:#1e1e1e;color:#fff}
+.terminal{flex:1;overflow-y:auto;padding:8px 12px;font-family:'Courier New',monospace;font-size:12px;line-height:1.8}
+.t-line{display:block;white-space:pre}
+.t-prompt{color:#4ec9b0} .t-cmd{color:#fff} .t-out{color:#9cdcfe} .t-ok{color:#6a9955} .t-err{color:#f48771}
+.statusbar{height:22px;background:#007acc;display:flex;align-items:center;padding:0 12px;gap:16px;flex-shrink:0}
+.sb-item{font-size:11px;color:rgba(255,255,255,.9);display:flex;align-items:center;gap:5px}
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <span class="menu-item">文件</span><span class="menu-item">编辑</span><span class="menu-item">视图</span><span class="menu-item">跳转</span><span class="menu-item">运行</span>
+  <span class="tb-title">CodeMind — useAgentOrchestrator.ts</span>
+</div>
+<div class="workspace">
+  <div class="activity-bar">
+    <div class="act-icon active" title="资源管理器">📁</div>
+    <div class="act-icon" title="搜索">🔍</div>
+    <div class="act-icon" title="源代码管理">⎇</div>
+    <div class="act-icon" title="扩展">⬡</div>
+  </div>
+  <div class="sidebar">
+    <div class="sidebar-header">资源管理器</div>
+    <div class="file-tree">
+      <div class="tree-item"><span>📁</span>src</div>
+      <div class="tree-item"><div class="tree-indent"></div><span>📂</span>hooks</div>
+      <div class="tree-item active"><div class="tree-indent"></div><div class="tree-indent"></div><span>🔷</span>useAgentOrchestrator.ts</div>
+      <div class="tree-item"><div class="tree-indent"></div><div class="tree-indent"></div><span>🔷</span>useAgentPool.ts</div>
+      <div class="tree-item"><div class="tree-indent"></div><span>📂</span>agents</div>
+      <div class="tree-item"><div class="tree-indent"></div><div class="tree-indent"></div><span>🔷</span>AgentPool.ts</div>
+      <div class="tree-item"><div class="tree-indent"></div><div class="tree-indent"></div><span>🔷</span>BaseAgent.ts</div>
+    </div>
+  </div>
+  <div class="editor-area">
+    <div class="tabs">
+      <div class="tab active"><span>🔷</span>useAgentOrchestrator.ts<span class="tab-close">✕</span></div>
+      <div class="tab"><span>🔷</span>AgentPool.ts<span class="tab-close">✕</span></div>
+    </div>
+    <div class="code-view">
+      <div class="gutter">
+        <span class="ln">1</span><span class="ln">2</span><span class="ln">3</span><span class="ln">4</span><span class="ln hl">5</span><span class="ln">6</span><span class="ln">7</span><span class="ln">8</span><span class="ln">9</span><span class="ln">10</span><span class="ln hl">11</span><span class="ln">12</span>
+      </div>
+      <div class="code">
+        <span class="cl"><span class="kw">import</span> <span class="pt">{</span> <span class="fn">useState</span><span class="pt">,</span> <span class="fn">useCallback</span><span class="pt">,</span> <span class="fn">useRef</span> <span class="pt">}</span> <span class="kw">from</span> <span class="str">'react'</span><span class="pt">;</span></span>
+        <span class="cl"><span class="kw">import</span> <span class="kw">type</span> <span class="pt">{</span> <span class="ty">Agent</span><span class="pt">,</span> <span class="ty">AgentTask</span><span class="pt">,</span> <span class="ty">TaskResult</span> <span class="pt">}</span> <span class="kw">from</span> <span class="str">'@codemind/core'</span><span class="pt">;</span></span>
+        <span class="cl"></span>
+        <span class="cl"><span class="kw">interface</span> <span class="ty">OrchestratorConfig</span> <span class="pt">{</span></span>
+        <span class="cl hl">  <span class="kw">maxConcurrent</span><span class="pt">:</span> <span class="ty">number</span><span class="pt">;</span></span>
+        <span class="cl">  <span class="kw">timeout</span><span class="pt">:</span> <span class="ty">number</span><span class="pt">;</span></span>
+        <span class="cl"><span class="pt">}</span></span>
+        <span class="cl"></span>
+        <span class="cl"><span class="kw">export</span> <span class="kw">function</span> <span class="fn">useAgentOrchestrator</span><span class="pt">(</span><span class="pt">config</span><span class="pt">:</span> <span class="ty">OrchestratorConfig</span><span class="pt">) {</span></span>
+        <span class="cl">  <span class="kw">const</span> <span class="pt">poolRef</span> <span class="pt">=</span> <span class="fn">useRef</span><span class="pt">&lt;</span><span class="ty">AgentPool</span><span class="pt">&gt;(</span><span class="kw">new</span> <span class="fn">AgentPool</span><span class="pt">(</span><span class="pt">config</span><span class="pt">.</span><span class="pt">maxConcurrent</span><span class="pt">));</span></span>
+        <span class="cl hl">  <span class="kw">const</span> <span class="pt">[activeTasks, setActiveTasks]</span> <span class="pt">=</span> <span class="fn">useState</span><span class="pt">&lt;</span><span class="ty">AgentTask</span><span class="pt">[]&gt;([]);</span></span>
+        <span class="cl">  <span class="cm">// ...</span></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-tabs">
+        <div class="panel-tab active">终端</div>
+        <div class="panel-tab">问题（2）</div>
+        <div class="panel-tab">输出</div>
+      </div>
+      <div class="terminal">
+        <span class="t-line"><span class="t-prompt">liming@codemind</span><span class="t-cmd"> ~/project</span> $ npm run dev</span>
+        <span class="t-line"><span class="t-out">  ▲ Next.js 14.2.0</span></span>
+        <span class="t-line"><span class="t-ok">  ✓ 就绪，耗时 1.2s · 本地: http://localhost:3000</span></span>
+        <span class="t-line"><span class="t-prompt">liming@codemind</span><span class="t-cmd"> ~/project</span> $ <span style="animation:blink 1s step-end infinite;display:inline-block;width:7px;height:13px;background:#ccc;vertical-align:middle"></span></span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="statusbar">
+  <div class="sb-item">⎇ main</div>
+  <div class="sb-item">⚠ 2 △ 0</div>
+  <div class="sb-item" style="margin-left:auto">行 11，列 3</div>
+  <div class="sb-item">UTF-8</div>
+  <div class="sb-item">TypeScript</div>
+</div>
+<style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
+</body>
+</html>

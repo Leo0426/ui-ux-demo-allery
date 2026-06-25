@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0f23;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;display:flex;min-height:100vh;color:#e2e8f8;font-size:13px;-webkit-font-smoothing:antialiased}
+.sidebar{width:220px;background:#0d0d1f;border-right:1px solid rgba(255,255,255,.06);padding:16px 0;flex-shrink:0}
+.team-row{display:flex;align-items:center;gap:8px;padding:8px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:8px}
+.team-icon{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#635BFF,#00d4ff);font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.team-name{font-size:13px;font-weight:600;color:#e2e8f8}
+.kbd{font-size:10px;color:#333;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:3px;padding:1px 4px;margin-left:auto;font-family:'Courier New',monospace}
+.nav-section{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#333;padding:14px 16px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:8px;padding:6px 16px;color:#5a6a85;cursor:pointer;border-radius:0;transition:.1s}
+.nav-item:hover{background:rgba(255,255,255,.04);color:#a0b0c8}
+.nav-item.active{background:rgba(99,91,255,.12);color:#e2e8f8}
+.nav-icon{font-size:13px;width:16px;text-align:center;opacity:.7}
+.nav-count{margin-left:auto;font-size:10px;color:#2a3a50;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:10px}
+.main{flex:1;display:flex;flex-direction:column}
+.topbar{height:40px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 20px;gap:12px}
+.tb-title{font-size:13px;font-weight:500;color:#e2e8f8}
+.tb-right{margin-left:auto;display:flex;gap:8px}
+.tb-btn{font-size:11px;color:#3a4a60;border:1px solid rgba(255,255,255,.07);background:transparent;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:inherit;transition:.1s}
+.tb-btn:hover{color:#a0b0c8;border-color:rgba(255,255,255,.12)}
+.issue-list{flex:1;overflow:auto;padding:0}
+.issue-row{display:flex;align-items:center;gap:10px;padding:9px 20px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:.1s}
+.issue-row:hover{background:rgba(255,255,255,.03)}
+.issue-row.selected{background:rgba(99,91,255,.08)}
+.status-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700}
+.s-todo{background:rgba(255,255,255,.08);border:1.5px solid #444}
+.s-prog{background:rgba(99,91,255,.25);border:1.5px solid #635BFF}
+.s-done{background:rgba(0,200,100,.2);border:1.5px solid #00c864}
+.s-cancel{background:rgba(100,100,100,.15);border:1.5px solid #444}
+.issue-id{font-family:'Courier New',monospace;font-size:10px;color:#2a3a50;width:50px;flex-shrink:0}
+.issue-title{flex:1;font-size:13px;color:#c0cce0}
+.issue-row.selected .issue-title{color:#e2e8f8}
+.priority{font-size:11px;flex-shrink:0}
+.label{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500}
+.l-design{background:rgba(99,91,255,.2);color:#9B8FFF}
+.l-bug{background:rgba(255,80,80,.15);color:#ff6060}
+.l-feat{background:rgba(0,200,100,.15);color:#00c864}
+.assignee{width:20px;height:20px;border-radius:50%;background:#2a3a60;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.shortcut-hint{text-align:right;padding:8px 20px;font-family:'Courier New',monospace;font-size:10px;color:#1a2a3a;border-top:1px solid rgba(255,255,255,.04)}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="team-row"><div class="team-icon">C</div><span class="team-name">CodeMind</span><span class="kbd">G I</span></div>
+  <div class="nav-section">工作区</div>
+  <div class="nav-item active"><span class="nav-icon">📋</span>任务<span class="nav-count">12</span></div>
+  <div class="nav-item"><span class="nav-icon">⬡</span>项目<span class="nav-count">4</span></div>
+  <div class="nav-item"><span class="nav-icon">↗</span>路线图</div>
+  <div class="nav-section">我的工作</div>
+  <div class="nav-item"><span class="nav-icon">✦</span>我的任务<span class="nav-count">3</span></div>
+  <div class="nav-item"><span class="nav-icon">●</span>进行中</div>
+  <div class="nav-item"><span class="nav-icon">○</span>待办</div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title">任务</span>
+    <div class="tb-right">
+      <button class="tb-btn">筛选</button>
+      <button class="tb-btn">分组 ▾</button>
+      <button class="tb-btn" style="color:#635BFF;border-color:rgba(99,91,255,.3)">+ 新建任务</button>
+    </div>
+  </div>
+  <div class="issue-list">
+    <div class="issue-row selected"><div class="status-dot s-prog"></div><span class="issue-id">CM-142</span><span class="issue-title">重构 useAgentOrchestrator Hook</span><span class="priority">↑</span><span class="label l-design">设计</span><div class="assignee">AM</div></div>
+    <div class="issue-row"><div class="status-dot s-todo"></div><span class="issue-id">CM-141</span><span class="issue-title">为 Agent 池添加取消支持</span><span class="priority">→</span><span class="label l-feat">功能</span><div class="assignee">JL</div></div>
+    <div class="issue-row"><div class="status-dot s-bug s-prog" style="background:rgba(255,80,80,.2);border-color:#ff6060"></div><span class="issue-id">CM-140</span><span class="issue-title">高负载下 TaskQueue 内存泄漏</span><span class="priority">↑↑</span><span class="label l-bug">Bug</span><div class="assignee">KW</div></div>
+    <div class="issue-row"><div class="status-dot s-done"></div><span class="issue-id">CM-139</span><span class="issue-title" style="color:#3a4a60;text-decoration:line-through">更新依赖关系图可视化</span><span class="priority">↓</span><span class="label l-design">设计</span><div class="assignee">AM</div></div>
+    <div class="issue-row"><div class="status-dot s-todo"></div><span class="issue-id">CM-138</span><span class="issue-title">实现语义搜索索引器</span><span class="priority">↑</span><span class="label l-feat">功能</span><div class="assignee">—</div></div>
+    <div class="issue-row"><div class="status-dot s-todo"></div><span class="issue-id">CM-137</span><span class="issue-title">命令面板键盘导航</span><span class="priority">→</span><span class="label l-design">设计</span><div class="assignee">AM</div></div>
+  </div>
+  <div class="shortcut-hint">⌘ K 搜索 &nbsp;·&nbsp; E 编辑 &nbsp;·&nbsp; C 指派 &nbsp;·&nbsp; G I 跳转任务</div>
+</div>
+</body>
+</html>

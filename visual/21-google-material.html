@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--md-primary:#6750A4;--md-on-primary:#fff;--md-container:#EADDFF;--md-on-container:#21005D;--md-surface:#FFFBFE;--md-surface-variant:#E7E0EC;--md-outline:#79747E}
+body{background:var(--md-surface);font-family:'Roboto',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.card{background:#fff;border-radius:28px;width:320px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04)}
+.card-top{background:var(--md-container);height:100px;display:flex;align-items:flex-end;padding:0 20px 12px;position:relative}
+.avatar{width:68px;height:68px;border-radius:50%;background:var(--md-primary);border:3px solid var(--md-surface);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.card-body{padding:20px}
+.m3-chip{display:inline-flex;align-items:center;gap:4px;background:var(--md-surface-variant);color:var(--md-on-container);font-size:12px;font-weight:500;padding:6px 12px;border-radius:8px;margin-bottom:14px}
+h2{font-size:22px;font-weight:500;color:#1C1B1F;letter-spacing:.15px;margin-bottom:3px}
+.role{font-size:14px;color:var(--md-outline);margin-bottom:20px}
+.m3-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px}
+.m3-stat{background:var(--md-surface-variant);border-radius:16px;padding:14px 8px;text-align:center}
+.m3-stat-n{font-size:20px;font-weight:700;color:var(--md-primary)}
+.m3-stat-l{font-size:11px;color:var(--md-outline);margin-top:3px}
+.m3-actions{display:flex;gap:10px}
+.m3-btn-tonal{flex:1;padding:12px;border-radius:50px;border:none;background:var(--md-container);color:var(--md-on-container);font-family:'Roboto',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:.15s}
+.m3-btn-tonal:hover{box-shadow:0 1px 3px rgba(103,80,164,.3)}
+.m3-btn-filled{flex:1;padding:12px;border-radius:50px;border:none;background:var(--md-primary);color:#fff;font-family:'Roboto',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:.15s}
+.m3-btn-filled:hover{box-shadow:0 2px 6px rgba(103,80,164,.4)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-top"><div class="avatar">👤</div></div>
+  <div class="card-body">
+    <span class="m3-chip">✓ 认证设计师</span>
+    <h2>陈明</h2>
+    <div class="role">产品设计师 · 上海</div>
+    <div class="m3-stats">
+      <div class="m3-stat"><div class="m3-stat-n">142</div><div class="m3-stat-l">项目</div></div>
+      <div class="m3-stat"><div class="m3-stat-n">98%</div><div class="m3-stat-l">评分</div></div>
+      <div class="m3-stat"><div class="m3-stat-n">8年</div><div class="m3-stat-l">经验</div></div>
+    </div>
+    <div class="m3-actions">
+      <button class="m3-btn-tonal">发消息</button>
+      <button class="m3-btn-filled">关注</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

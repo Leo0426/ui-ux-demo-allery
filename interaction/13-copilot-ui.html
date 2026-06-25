@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1e1e1e;font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;color:#d4d4d4;font-size:13px}
+.titlebar{height:30px;background:#3c3c3c;display:flex;align-items:center;padding:0 12px;gap:10px;flex-shrink:0;font-size:12px}
+.menu-item{padding:0 8px;cursor:pointer;color:#cccccc}
+.menu-item:hover{background:rgba(255,255,255,.1)}
+.tb-title{margin:0 auto;color:#cccccc;opacity:.7}
+.workspace{display:flex;flex:1;overflow:hidden}
+.sidebar{width:180px;background:#252526;border-right:1px solid rgba(255,255,255,.06);padding:8px 0;flex-shrink:0;font-size:12px}
+.sidebar-header{padding:6px 12px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#bbbbbb;font-weight:600}
+.file-item{padding:4px 12px;cursor:pointer;color:#cccccc;display:flex;align-items:center;gap:6px;font-size:12px}
+.file-item:hover{background:rgba(255,255,255,.06)}
+.file-item.active{background:#094771}
+.editor{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tabs{height:35px;background:#2d2d2d;display:flex;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.tab{display:flex;align-items:center;gap:6px;padding:0 16px;font-size:12px;color:#969696;cursor:pointer;border-right:1px solid rgba(255,255,255,.04);white-space:nowrap;flex-shrink:0}
+.tab.active{background:#1e1e1e;color:#fff}
+/* Copilot top bar */
+.copilot-bar{height:36px;background:#0d0d0d;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.copilot-logo{width:18px;height:18px;border-radius:4px;background:linear-gradient(135deg,#238636,#3fb950);display:flex;align-items:center;justify-content:center;font-size:11px}
+.copilot-label{font-size:11px;color:#6a9955;font-weight:600}
+.copilot-hint{font-size:11px;color:#4a5568;margin-left:auto}
+.copilot-hint kbd{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#a0aec0}
+/* Code area */
+.code-wrap{flex:1;overflow:auto;display:flex;position:relative}
+.code-wrap::-webkit-scrollbar{width:4px;height:4px}.code-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08)}
+.gutter{width:48px;background:#1e1e1e;padding:12px 0;text-align:right;flex-shrink:0;border-right:1px solid rgba(255,255,255,.04)}
+.ln{display:block;font-size:12px;color:#555;font-family:'Courier New',monospace;line-height:1.8;padding-right:10px}
+.ln.hl{color:#aaa;background:rgba(255,255,255,.03)}
+.code{flex:1;padding:12px 0;font-family:'Courier New',monospace;font-size:12.5px;line-height:1.8;position:relative}
+.cl{display:block;white-space:pre;padding:0 16px}
+.cl.hl{background:rgba(255,255,255,.04)}
+.kw{color:#569cd6} .fn{color:#dcdcaa} .str{color:#ce9178} .cm{color:#6a9955;font-style:italic} .ty{color:#4ec9b0} .nm{color:#b5cea8} .pt{color:#d4d4d4}
+/* Ghost text suggestion */
+.ghost{color:#5a6a7a;font-style:italic}
+.suggest-box{position:absolute;background:#252526;border:1px solid rgba(99,91,255,.3);border-radius:6px;padding:0;font-family:'Courier New',monospace;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(99,91,255,.1);z-index:10;left:200px;top:180px;min-width:340px}
+.sb-header{padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:8px}
+.sb-logo{width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#238636,#3fb950);display:flex;align-items:center;justify-content:center;font-size:8px}
+.sb-title{font-size:11px;color:#3fb950;font-weight:600}
+.sb-idx{font-size:10px;color:#4a5568;margin-left:auto}
+.sb-code{padding:10px 12px;color:#d4d4d4;line-height:1.7;font-size:12px}
+.sb-footer{padding:7px 12px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:12px;font-size:11px;color:#4a5568}
+.sb-footer kbd{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#9cdcfe}
+.accept-btn{margin-left:auto;padding:3px 10px;background:#238636;color:#fff;border:none;border-radius:4px;font-size:11px;cursor:pointer;font-family:inherit;transition:.1s}
+.accept-btn:hover{background:#2ea043}
+/* Status bar */
+.statusbar{height:22px;background:#007acc;display:flex;align-items:center;padding:0 12px;gap:14px;flex-shrink:0}
+.sb-item{font-size:11px;color:rgba(255,255,255,.9);display:flex;align-items:center;gap:4px}
+.copilot-status{background:#238636;padding:0 8px;height:100%;display:flex;align-items:center;gap:5px;font-size:11px;color:#fff}
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <span class="menu-item">文件</span><span class="menu-item">编辑</span><span class="menu-item">视图</span><span class="menu-item">运行</span>
+  <span class="tb-title">CodeMind — useAgentOrchestrator.ts</span>
+</div>
+<div class="workspace">
+  <div class="sidebar">
+    <div class="sidebar-header">资源管理器</div>
+    <div class="file-item active">🔷 useAgentOrchestrator</div>
+    <div class="file-item">🔷 AgentPool.ts</div>
+    <div class="file-item">🔷 TaskQueue.ts</div>
+    <div class="file-item">🔷 BaseAgent.ts</div>
+  </div>
+  <div class="editor">
+    <div class="tabs">
+      <div class="tab active">🔷 useAgentOrchestrator.ts ✕</div>
+      <div class="tab">🔷 AgentPool.ts ✕</div>
+    </div>
+    <div class="copilot-bar">
+      <div class="copilot-logo">✦</div>
+      <span class="copilot-label">Copilot</span>
+      <span style="font-size:11px;color:#4a5568">第 22 行有建议</span>
+      <span class="copilot-hint"><kbd>Tab</kbd> 接受 · <kbd>Esc</kbd> 关闭 · <kbd>Alt+]</kbd> 下一个</span>
+    </div>
+    <div class="code-wrap">
+      <div class="gutter">
+        <span class="ln">1</span><span class="ln">2</span><span class="ln">3</span><span class="ln">4</span><span class="ln">5</span><span class="ln">6</span><span class="ln">7</span><span class="ln">8</span><span class="ln">9</span><span class="ln">10</span><span class="ln">11</span><span class="ln">12</span><span class="ln">13</span><span class="ln">14</span><span class="ln">15</span><span class="ln">16</span><span class="ln">17</span><span class="ln">18</span><span class="ln">19</span><span class="ln">20</span><span class="ln">21</span><span class="ln hl">22</span><span class="ln">23</span><span class="ln">24</span>
+      </div>
+      <div class="code" id="code-area">
+        <span class="cl"><span class="kw">import</span> <span class="pt">{</span> <span class="fn">useState</span><span class="pt">,</span> <span class="fn">useCallback</span><span class="pt">,</span> <span class="fn">useRef</span> <span class="pt">}</span> <span class="kw">from</span> <span class="str">'react'</span></span>
+        <span class="cl"><span class="kw">import</span> <span class="kw">type</span> <span class="pt">{</span> <span class="ty">AgentTask</span><span class="pt">,</span> <span class="ty">AbortToken</span> <span class="pt">}</span> <span class="kw">from</span> <span class="str">'../types'</span></span>
+        <span class="cl"></span>
+        <span class="cl"><span class="kw">interface</span> <span class="ty">OrchestratorConfig</span> <span class="pt">{</span></span>
+        <span class="cl">  maxConcurrent<span class="pt">:</span> <span class="ty">number</span></span>
+        <span class="cl">  timeout<span class="pt">:</span> <span class="ty">number</span></span>
+        <span class="cl"><span class="pt">}</span></span>
+        <span class="cl"></span>
+        <span class="cl"><span class="kw">export function</span> <span class="fn">useAgentOrchestrator</span><span class="pt">(</span>config<span class="pt">:</span> <span class="ty">OrchestratorConfig</span><span class="pt">) {</span></span>
+        <span class="cl">  <span class="kw">const</span> <span class="pt">[</span>tasks<span class="pt">,</span> setTasks<span class="pt">] =</span> <span class="fn">useState</span><span class="pt">&lt;</span><span class="ty">AgentTask</span><span class="pt">[]&gt;([])</span></span>
+        <span class="cl">  <span class="kw">const</span> <span class="pt">[</span>running<span class="pt">,</span> setRunning<span class="pt">] =</span> <span class="fn">useState</span><span class="pt">(</span><span class="nm">0</span><span class="pt">)</span></span>
+        <span class="cl">  <span class="kw">const</span> abortMap <span class="pt">=</span> <span class="fn">useRef</span><span class="pt">&lt;</span><span class="ty">Map</span><span class="pt">&lt;</span><span class="ty">string</span><span class="pt">,</span> <span class="ty">AbortToken</span><span class="pt">&gt;&gt;(</span><span class="kw">new</span> <span class="fn">Map</span><span class="pt">())</span></span>
+        <span class="cl"></span>
+        <span class="cl">  <span class="kw">const</span> <span class="fn">dispatch</span> <span class="pt">=</span> <span class="fn">useCallback</span><span class="pt">(</span></span>
+        <span class="cl">    <span class="kw">async</span> <span class="pt">(</span>task<span class="pt">:</span> <span class="ty">AgentTask</span><span class="pt">) => {</span></span>
+        <span class="cl">      <span class="kw">if</span> <span class="pt">(</span>running <span class="pt">&gt;=</span> config<span class="pt">.</span>maxConcurrent<span class="pt">)</span> <span class="kw">return</span></span>
+        <span class="cl">      <span class="kw">const</span> abort <span class="pt">=</span> <span class="kw">new</span> <span class="fn">AbortController</span><span class="pt">()</span></span>
+        <span class="cl">      abortMap<span class="pt">.</span>current<span class="pt">.</span><span class="fn">set</span><span class="pt">(</span>task<span class="pt">.</span>id<span class="pt">,</span> abort<span class="pt">.</span>signal<span class="pt">)</span></span>
+        <span class="cl">      setRunning<span class="pt">(</span>n <span class="pt">=&gt;</span> n <span class="pt">+</span> <span class="nm">1</span><span class="pt">)</span></span>
+        <span class="cl">      <span class="kw">try</span> <span class="pt">{</span></span>
+        <span class="cl">        <span class="kw">await</span> task<span class="pt">.</span><span class="fn">execute</span><span class="pt">({</span> signal<span class="pt">:</span> abort<span class="pt">.</span>signal<span class="pt">,</span> timeout<span class="pt">:</span> config<span class="pt">.</span>timeout <span class="pt">})</span></span>
+        <span class="cl hl">        <span class="cm">// Copilot 建议如下 ↓</span><span class="ghost">      </span></span>
+        <span class="cl">      <span class="pt">}</span> <span class="kw">catch</span> <span class="pt">(</span>err<span class="pt">) {</span></span>
+        <span class="cl">        <span class="fn">console</span><span class="pt">.</span><span class="fn">error</span><span class="pt">(</span><span class="str">'任务失败:'</span><span class="pt">,</span> err<span class="pt">)</span></span>
+      </div>
+      <div class="suggest-box" id="suggest-box">
+        <div class="sb-header"><div class="sb-logo">✦</div><span class="sb-title">Copilot 建议</span><span class="sb-idx">1 / 3</span></div>
+        <div class="sb-code"><span class="fn" style="color:#dcdcaa">setTasks</span><span class="pt">(</span>prev <span class="pt">=&gt;</span><br>  prev<span class="pt">.</span><span class="fn" style="color:#dcdcaa">map</span><span class="pt">(</span>t <span class="pt">=&gt;</span> t<span class="pt">.</span>id <span class="pt">===</span> task<span class="pt">.</span>id<br>    <span class="pt">?</span> <span class="pt">{</span> <span class="pt">...</span>t<span class="pt">,</span> status<span class="pt">:</span> <span class="str" style="color:#ce9178">'done'</span> <span class="pt">}</span><br>    <span class="pt">:</span> t<span class="pt">)</span><br><span class="pt">)</span><br>abortMap<span class="pt">.</span>current<span class="pt">.</span><span class="fn" style="color:#dcdcaa">delete</span><span class="pt">(</span>task<span class="pt">.</span>id<span class="pt">)</span></div>
+        <div class="sb-footer">
+          <span><kbd>Tab</kbd> 接受</span>
+          <span><kbd>Esc</kbd> 关闭</span>
+          <span><kbd>Alt+]</kbd> 下一个</span>
+          <button class="accept-btn" onclick="acceptSuggestion()">接受 ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="statusbar">
+  <div class="sb-item">⎇ main</div>
+  <div class="sb-item">第 22 行，第 8 列</div>
+  <div class="sb-item" style="margin-left:auto">TypeScript</div>
+  <div class="copilot-status">✦ Copilot</div>
+</div>
+<script>
+function acceptSuggestion(){
+  const box=document.getElementById('suggest-box');
+  const hl=document.querySelector('.cl.hl');
+  box.style.display='none';
+  hl.innerHTML='        <span style="color:#dcdcaa">setTasks</span><span style="color:#d4d4d4">(prev => prev.map(t => t.id === task.id ? {...t, status: <span style="color:#ce9178">\'done\'</span>} : t))</span>';
+  hl.classList.remove('hl');
+}
+</script>
+</body>
+</html>

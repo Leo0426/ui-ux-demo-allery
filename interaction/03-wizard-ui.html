@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f8f9fc;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.wizard{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);width:500px;overflow:hidden}
+.steps-bar{padding:28px 32px 24px;border-bottom:1px solid #f0f0f0}
+.steps{display:flex;align-items:center;gap:0}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative}
+.step:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:#e5e7eb;z-index:0}
+.step.done::after,.step.active::after{background:#635BFF}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;z-index:1;transition:.3s}
+.step.done .step-circle{background:#635BFF;color:#fff}
+.step.active .step-circle{background:#635BFF;color:#fff;box-shadow:0 0 0 4px rgba(99,91,255,.2)}
+.step.pending .step-circle{background:#f3f4f6;color:#9ca3af;border:2px solid #e5e7eb}
+.step-label{font-size:11px;color:#9ca3af;text-align:center;white-space:nowrap}
+.step.active .step-label{color:#635BFF;font-weight:600}
+.step.done .step-label{color:#374151}
+.wizard-body{padding:32px}
+.step-view{display:none}.step-view.active{display:block}
+.step-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#9ca3af;font-weight:600;margin-bottom:6px}
+h2{font-size:22px;font-weight:700;color:#1a1a2e;margin-bottom:20px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:500;color:#374151;margin-bottom:6px}
+input,select{width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:.15s}
+input:focus,select:focus{border-color:#635BFF;box-shadow:0 0 0 3px rgba(99,91,255,.12)}
+.type-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.type-opt{border:1.5px solid #e5e7eb;border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:.15s}
+.type-opt:hover{border-color:#c7d2fe;background:#f5f3ff}
+.type-opt.sel{border-color:#635BFF;background:#f5f3ff}
+.type-opt-icon{font-size:22px;margin-bottom:6px}
+.type-opt-name{font-size:12px;font-weight:600;color:#374151}
+.type-opt.sel .type-opt-name{color:#635BFF}
+.colors{display:flex;gap:8px;margin-bottom:4px}
+.color-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.15s}
+.color-swatch.sel{border-color:#1a1a2e}
+.invite-row{display:flex;gap:8px}
+.invite-row input{flex:1}
+.invite-row button{padding:10px 16px;background:#635BFF;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.done-state{text-align:center;padding:20px 0}
+.done-icon{font-size:56px;margin-bottom:16px}
+.done-title{font-size:22px;font-weight:700;color:#1a1a2e;margin-bottom:8px}
+.done-desc{font-size:14px;color:#666}
+.wizard-footer{padding:16px 32px;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}
+.step-counter{font-size:12px;color:#9ca3af}
+.btn-row{display:flex;gap:10px}
+.btn{padding:10px 20px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:.15s}
+.btn-ghost{background:#f3f4f6;color:#374151}
+.btn-ghost:hover{background:#e5e7eb}
+.btn-primary{background:#635BFF;color:#fff}
+.btn-primary:hover{background:#5251e5}
+</style>
+</head>
+<body>
+<div class="wizard">
+  <div class="steps-bar">
+    <div class="steps" id="steps">
+      <div class="step done"><div class="step-circle">✓</div><div class="step-label">账号</div></div>
+      <div class="step active"><div class="step-circle">2</div><div class="step-label">工作区</div></div>
+      <div class="step pending"><div class="step-circle">3</div><div class="step-label">邀请团队</div></div>
+      <div class="step pending"><div class="step-circle">4</div><div class="step-label">完成</div></div>
+    </div>
+  </div>
+  <div class="wizard-body">
+    <!-- Step 1 -->
+    <div class="step-view" id="sv1">
+      <div class="step-title">第 1 步，共 4 步</div>
+      <h2>创建账号</h2>
+      <div class="field"><label>姓名</label><input type="text" value="李明" placeholder="你的姓名"></div>
+      <div class="field"><label>邮箱</label><input type="text" value="liming@example.com" placeholder="you@company.com"></div>
+    </div>
+    <!-- Step 2 (active) -->
+    <div class="step-view active" id="sv2">
+      <div class="step-title">第 2 步，共 4 步</div>
+      <h2>配置工作区</h2>
+      <div class="field"><label>工作区名称</label><input type="text" placeholder="例如：明工作室" value="李明的工作室"></div>
+      <div class="type-grid">
+        <div class="type-opt sel" onclick="selType(this)"><div class="type-opt-icon">👤</div><div class="type-opt-name">个人</div></div>
+        <div class="type-opt" onclick="selType(this)"><div class="type-opt-icon">👥</div><div class="type-opt-name">团队</div></div>
+        <div class="type-opt" onclick="selType(this)"><div class="type-opt-icon">🏢</div><div class="type-opt-name">企业</div></div>
+      </div>
+      <div class="field">
+        <label>主题颜色</label>
+        <div class="colors">
+          <div class="color-swatch sel" style="background:#635BFF" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#0ea5e9" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#10b981" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#f59e0b" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#ef4444" onclick="selColor(this)"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Step 3 -->
+    <div class="step-view" id="sv3">
+      <div class="step-title">第 3 步，共 4 步</div>
+      <h2>邀请团队成员</h2>
+      <div class="field">
+        <label>通过邮箱邀请</label>
+        <div class="invite-row"><input type="text" placeholder="teammate@company.com"><button>邀请</button></div>
+      </div>
+    </div>
+    <!-- Step 4 -->
+    <div class="step-view" id="sv4">
+      <div class="done-state">
+        <div class="done-icon">🎉</div>
+        <div class="done-title">全部完成！</div>
+        <div class="done-desc">李明的工作区已就绪，开始工作吧。</div>
+      </div>
+    </div>
+  </div>
+  <div class="wizard-footer">
+    <div class="step-counter" id="counter">第 2 步，共 4 步 — 配置工作区</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btn-back" onclick="go(-1)">← 上一步</button>
+      <button class="btn btn-primary" id="btn-next" onclick="go(1)">下一步 →</button>
+    </div>
+  </div>
+</div>
+<script>
+let cur=2;
+const labels=['创建账号','配置工作区','邀请团队','完成！'];
+function go(d){
+  cur=Math.max(1,Math.min(4,cur+d));
+  document.querySelectorAll('.step-view').forEach((v,i)=>v.classList.toggle('active',i+1===cur));
+  document.querySelectorAll('.step').forEach((s,i)=>{
+    s.className='step '+(i+1<cur?'done':i+1===cur?'active':'pending');
+    s.querySelector('.step-circle').textContent=i+1<cur?'✓':i+1;
+  });
+  document.getElementById('counter').textContent=`第 ${cur} 步，共 4 步 — ${labels[cur-1]}`;
+  document.getElementById('btn-back').style.display=cur===1?'none':'';
+  document.getElementById('btn-next').textContent=cur===4?'进入控制台 →':'下一步 →';
+}
+function selType(el){document.querySelectorAll('.type-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+function selColor(el){document.querySelectorAll('.color-swatch').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+go(0);
+</script>
+</body>
+</html>

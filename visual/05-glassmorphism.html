@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d1a;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui,sans-serif;overflow:hidden;position:relative}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);animation:drift 8s ease-in-out infinite alternate}
+.b1{width:350px;height:350px;background:rgba(123,94,167,.55);top:-80px;left:-80px;animation-delay:0s}
+.b2{width:300px;height:300px;background:rgba(0,212,255,.45);bottom:-60px;right:-60px;animation-delay:-3s}
+.b3{width:200px;height:200px;background:rgba(255,100,180,.4);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-5s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,20px) scale(1.1)}}
+.card{background:rgba(255,255,255,.12);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:40px 36px;width:300px;text-align:center;position:relative;z-index:10;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px}
+h2{font-size:20px;font-weight:600;color:#fff;margin-bottom:6px;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.role{font-size:12px;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-bottom:28px}
+.stats{display:flex;gap:12px;margin-bottom:28px}
+.stat{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px 6px}
+.stat-n{font-size:20px;font-weight:700;color:#fff}
+.stat-l{font-size:10px;color:rgba(255,255,255,.5);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:50px;padding:13px 36px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);transition:.2s;letter-spacing:.5px}
+button:hover{background:rgba(255,255,255,.3);box-shadow:0 0 20px rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+<div class="card">
+  <div class="avatar">👤</div>
+  <h2>陈明</h2>
+  <div class="role">产品设计师</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">142</div><div class="stat-l">项目</div></div>
+    <div class="stat"><div class="stat-n">98%</div><div class="stat-l">好评率</div></div>
+    <div class="stat"><div class="stat-n">8年</div><div class="stat-l">经验</div></div>
+  </div>
+  <button>查看主页</button>
+</div>
+</body>
+</html>

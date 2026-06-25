@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(135deg,#667eea 0%,#764ba2 40%,#f64f59 70%,#c471ed 100%);display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Helvetica Neue',system-ui,sans-serif;position:relative;overflow:hidden}
+.blob{position:absolute;border-radius:50%;mix-blend-mode:overlay;pointer-events:none}
+.b1{width:400px;height:400px;background:rgba(255,200,100,.3);top:-100px;right:-100px}
+.b2{width:300px;height:300px;background:rgba(100,200,255,.25);bottom:-50px;left:-50px}
+.card{background:#fff;border-radius:20px;padding:44px 40px;width:340px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.1);position:relative}
+.gradient-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#667eea,#f64f59);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 8px 24px rgba(102,126,234,.5)}
+h2{font-size:28px;font-weight:800;background:linear-gradient(135deg,#667eea,#f64f59);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px;margin-bottom:6px}
+.role{font-size:13px;color:#aaa;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px}
+.stats{display:flex;gap:1px;margin-bottom:32px;background:#f0f0f0;border-radius:12px;overflow:hidden}
+.stat{flex:1;padding:16px 8px;background:#fff}
+.stat-n{font-size:24px;font-weight:800;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:10px;color:#bbb;text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+button{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(135deg,#667eea,#f64f59);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(102,126,234,.5);transition:.2s;letter-spacing:.5px}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(102,126,234,.6)}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="card">
+  <div class="gradient-avatar">🎨</div>
+  <h2>陈明</h2>
+  <div class="role">产品设计师</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">142</div><div class="stat-l">项目</div></div>
+    <div class="stat"><div class="stat-n">98%</div><div class="stat-l">好评率</div></div>
+    <div class="stat"><div class="stat-n">8年</div><div class="stat-l">经验</div></div>
+  </div>
+  <button>查看主页 →</button>
+</div>
+</body>
+</html>

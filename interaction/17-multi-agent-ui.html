@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07090f;font-family:system-ui,sans-serif;min-height:100vh;color:#d0d8e8;font-size:13px}
+.header{height:52px;background:#0a0d18;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 20px;gap:12px}
+.logo{font-weight:800;font-size:15px;color:#a78bfa;letter-spacing:-.4px}
+.run-count{background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.2);border-radius:20px;padding:3px 12px;font-size:11px;color:#a78bfa;font-weight:600}
+.header-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.add-btn{padding:7px 14px;background:linear-gradient(135deg,#635BFF,#a78bfa);border:none;border-radius:8px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit;transition:.15s;box-shadow:0 4px 12px rgba(99,91,255,.3)}
+.add-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(99,91,255,.4)}
+.content{padding:20px;display:flex;flex-direction:column;gap:16px}
+/* Summary bar */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sum-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.sum-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sum-label{font-size:11px;color:#6b7280;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.sum-val{font-size:22px;font-weight:700;color:#e0e8f8}
+/* Agent grid */
+.agents-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#4a5568;font-weight:600}
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.agent-card{background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.06);border-radius:12px;padding:16px;transition:.2s;position:relative;overflow:hidden}
+.agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.agent-card:hover{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.05)}
+.agent-card.running{border-color:rgba(167,139,250,.2)}
+.agent-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.agent-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.agent-name{font-size:14px;font-weight:700;color:#e0e8f8}
+.agent-type{font-size:10px;color:#6b7280;margin-top:1px}
+.agent-status{margin-left:auto;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:5px}
+.as-running{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.2)}
+.as-done{background:rgba(16,185,129,.1);color:#10b981;border:1px solid rgba(16,185,129,.2)}
+.as-idle{background:rgba(255,255,255,.04);color:#6b7280;border:1px solid rgba(255,255,255,.08)}
+.as-error{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2)}
+.status-pulse{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.p-run{background:#a78bfa;animation:pulse-anim 1.2s infinite}
+.p-done{background:#10b981}
+.p-idle{background:#4a5568}
+.p-err{background:#ef4444}
+@keyframes pulse-anim{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.agent-task{font-size:12px;color:#9ca3af;margin-bottom:12px;line-height:1.5}
+.agent-task strong{color:#c0cce0}
+/* Progress */
+.progress-wrap{margin-bottom:10px}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:#4a5568;margin-bottom:5px}
+.progress-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .6s ease}
+/* Mini log */
+.mini-log{font-family:'Courier New',monospace;font-size:10px;color:#4a5568;line-height:1.7;border-top:1px solid rgba(255,255,255,.04);padding-top:8px}
+.ml-ok{color:#10b981} .ml-run{color:#a78bfa} .ml-warn{color:#f59e0b}
+/* Agent footer */
+.agent-footer{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.04)}
+.af-stat{font-size:10px;color:#4a5568;display:flex;align-items:center;gap:4px}
+.agent-controls{margin-left:auto;display:flex;gap:4px}
+.ac-btn{padding:4px 9px;border-radius:5px;font-size:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#6b7280;cursor:pointer;transition:.1s;font-family:inherit}
+.ac-btn:hover{background:rgba(255,255,255,.08);color:#a0b0c8}
+.ac-btn.stop{border-color:rgba(239,68,68,.2);color:#ef4444;background:rgba(239,68,68,.05)}
+.ac-btn.stop:hover{background:rgba(239,68,68,.1)}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="logo">多智能体中心</span>
+  <div class="run-count">4 个运行中</div>
+  <div class="header-right">
+    <button class="add-btn">+ 部署智能体</button>
+  </div>
+</div>
+<div class="content">
+  <div class="summary">
+    <div class="sum-card"><div class="sum-icon" style="background:rgba(167,139,250,.12)">🤖</div><div><div class="sum-label">智能体总数</div><div class="sum-val">6</div></div></div>
+    <div class="sum-card"><div class="sum-icon" style="background:rgba(16,185,129,.1)">▶</div><div><div class="sum-label">运行中</div><div class="sum-val">4</div></div></div>
+    <div class="sum-card"><div class="sum-icon" style="background:rgba(245,158,11,.1)">⏱</div><div><div class="sum-label">平均时长</div><div class="sum-val">3m 21s</div></div></div>
+    <div class="sum-card"><div class="sum-icon" style="background:rgba(99,91,255,.1)">⚡</div><div><div class="sum-label">Token/分钟</div><div class="sum-val">4.2K</div></div></div>
+  </div>
+  <div class="agents-title">活跃智能体</div>
+  <div class="agents-grid" id="agents-grid">
+    <!-- rendered by JS -->
+  </div>
+</div>
+<script>
+const agents=[
+  {id:1,name:'代码分析器',type:'分析',icon:'🔍',iconBg:'rgba(99,91,255,.15)',accent:'linear-gradient(90deg,#635BFF,#a78bfa)',status:'running',task:'正在扫描 <strong>AgentPool.ts</strong> 中的内存泄漏和竞态条件',prog:72,logs:[['run','分析调用图中…'],['ok','导入图已完成'],['run','追踪事件监听器']],tokens:'2.1K',uptime:'2m 18s'},
+  {id:2,name:'测试生成器',type:'生成',icon:'✍️',iconBg:'rgba(16,185,129,.12)',accent:'linear-gradient(90deg,#10b981,#34d399)',status:'running',task:'为 <strong>useAgentOrchestrator</strong> 生成测试套件',prog:45,logs:[['ok','已编写 4 个测试用例'],['run','编写边界用例'],['run','生成模拟对象']],tokens:'3.8K',uptime:'4m 02s'},
+  {id:3,name:'文档生成器',type:'文档',icon:'📝',iconBg:'rgba(245,158,11,.12)',accent:'linear-gradient(90deg,#f59e0b,#fbbf24)',status:'running',task:'为 types/index.ts 中的 <strong>12 个公共函数</strong>编写 JSDoc',prog:88,logs:[['ok','useAgentOrchestrator 完成'],['ok','AgentPool 完成'],['run','生成类型文档']],tokens:'1.2K',uptime:'5m 44s'},
+  {id:4,name:'重构智能体',type:'转换',icon:'🔀',iconBg:'rgba(167,139,250,.12)',accent:'linear-gradient(90deg,#a78bfa,#c4b5fd)',status:'running',task:'将 <strong>dispatch()</strong> 中的重试逻辑提取为共享工具函数',prog:31,logs:[['run','解析 AST 中…'],['warn','检测到循环依赖'],['run','规划重构方案']],tokens:'0.9K',uptime:'0m 47s'},
+  {id:5,name:'安全扫描器',type:'安全',icon:'🔐',iconBg:'rgba(239,68,68,.1)',accent:'linear-gradient(90deg,#ef4444,#f87171)',status:'done',task:'已完成对 <strong>鉴权中间件</strong> 的扫描——未发现严重问题',prog:100,logs:[['ok','无 SQL 注入'],['ok','无 XSS 向量'],['ok','依赖已是最新版']],tokens:'0.6K',uptime:'8m 12s'},
+  {id:6,name:'类型检查器',type:'验证',icon:'🔷',iconBg:'rgba(59,130,246,.1)',accent:'linear-gradient(90deg,#3b82f6,#60a5fa)',status:'idle',task:'等待重构智能体完成后重新检查类型',prog:0,logs:[['—','空闲，等待触发'],['—','将在 #4 完成后运行'],['—','预计开始：3 分钟后']],tokens:'0',uptime:'—'},
+];
+const statusMap={running:{cls:'as-running',dot:'p-run',label:'运行中'},done:{cls:'as-done',dot:'p-done',label:'已完成'},idle:{cls:'as-idle',dot:'p-idle',label:'空闲'},error:{cls:'as-error',dot:'p-err',label:'错误'}};
+const logCls={ok:'ml-ok',run:'ml-run',warn:'ml-warn','—':''};
+
+function render(){
+  document.getElementById('agents-grid').innerHTML=agents.map(a=>{
+    const st=statusMap[a.status];
+    const isRunning=a.status==='running';
+    return `<div class="agent-card ${isRunning?'running':''}" style="--accent:${a.accent}">
+      <div class="agent-header">
+        <div class="agent-icon" style="background:${a.iconBg}">${a.icon}</div>
+        <div><div class="agent-name">${a.name}</div><div class="agent-type">${a.type}</div></div>
+        <div class="agent-status ${st.cls}"><div class="status-pulse ${st.dot}"></div>${st.label}</div>
+      </div>
+      <div class="agent-task">${a.task}</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>进度</span><span>${a.prog}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${a.prog}%;background:${a.accent}${isRunning?';animation:shimmer 2s infinite linear;background-size:200% 100%':''}"></div></div>
+      </div>
+      <div class="mini-log">${a.logs.map(([t,m])=>`<span class="${logCls[t]||''}">${t==='ok'?'✓':t==='run'?'→':t==='warn'?'!':'·'} ${m}</span><br>`).join('')}</div>
+      <div class="agent-footer">
+        <span class="af-stat">⚡ ${a.tokens}</span>
+        <span class="af-stat">⏱ ${a.uptime}</span>
+        <div class="agent-controls">
+          <button class="ac-btn">日志</button>
+          ${isRunning?`<button class="ac-btn stop">■ 停止</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+render();
+// Live update progress bars
+setInterval(()=>{
+  agents.forEach(a=>{
+    if(a.status==='running')a.prog=Math.min(99,a.prog+(Math.random()*2));
+  });
+  document.querySelectorAll('.progress-fill').forEach((el,i)=>{
+    if(agents[i]?.status==='running')el.style.width=agents[i].prog+'%';
+  });
+},1800);
+</script>
+<style>
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</body>
+</html>

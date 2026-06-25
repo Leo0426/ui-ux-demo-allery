@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+.sidebar{width:220px;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-right:1px solid rgba(0,0,0,.1);padding:24px 0;flex-shrink:0}
+.sidebar-section{font-size:11px;font-weight:600;color:#999;letter-spacing:.08em;text-transform:uppercase;padding:6px 20px;margin-top:8px}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 20px;font-size:13px;color:#1d1d1f;cursor:pointer;border-radius:0;transition:.1s}
+.sidebar-item:hover{background:rgba(0,0,0,.04)}
+.sidebar-item.active{background:rgba(0,122,255,.1);color:#007aff}
+.sidebar-icon{font-size:14px;width:20px;text-align:center}
+.main{flex:1;padding:40px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card{background:#fff;border-radius:18px;width:320px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.05)}
+.card-top{background:linear-gradient(170deg,#e3f2fd,#f3e5f5);height:100px;display:flex;align-items:flex-end;padding:16px}
+.avatar{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid rgba(255,255,255,.8)}
+.card-body{padding:20px}
+h2{font-size:19px;font-weight:600;color:#1d1d1f;letter-spacing:-.3px;margin-bottom:3px}
+.role{font-size:13px;color:#86868b;margin-bottom:16px}
+.stats{display:flex;gap:0;background:#f5f5f7;border-radius:10px;overflow:hidden;margin-bottom:18px}
+.stat{flex:1;padding:12px 8px;text-align:center}
+.stat+.stat{border-left:1px solid rgba(0,0,0,.08)}
+.stat-n{font-size:20px;font-weight:600;color:#1d1d1f;letter-spacing:-.5px}
+.stat-l{font-size:10px;color:#86868b;margin-top:2px}
+button{width:100%;padding:13px;border:none;border-radius:12px;background:#007aff;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:.15s}
+button:hover{background:#0071e3}
+button:active{transform:scale(.98)}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-section">资源库</div>
+  <div class="sidebar-item active"><span class="sidebar-icon">👤</span>主页</div>
+  <div class="sidebar-item"><span class="sidebar-icon">📁</span>项目</div>
+  <div class="sidebar-item"><span class="sidebar-icon">✅</span>任务</div>
+  <div class="sidebar-section">工作区</div>
+  <div class="sidebar-item"><span class="sidebar-icon">🗂</span>文稿</div>
+  <div class="sidebar-item"><span class="sidebar-icon">🔗</span>共享</div>
+  <div class="sidebar-item"><span class="sidebar-icon">⭐</span>收藏</div>
+</div>
+<div class="main">
+  <div class="card">
+    <div class="card-top"><div class="avatar">👤</div></div>
+    <div class="card-body">
+      <h2>陈明</h2>
+      <div class="role">产品设计师 · 上海</div>
+      <div class="stats">
+        <div class="stat"><div class="stat-n">142</div><div class="stat-l">项目</div></div>
+        <div class="stat"><div class="stat-n">98%</div><div class="stat-l">评分</div></div>
+        <div class="stat"><div class="stat-n">8年</div><div class="stat-l">经验</div></div>
+      </div>
+      <button>查看主页</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

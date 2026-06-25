@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f1117;font-family:system-ui,sans-serif;min-height:100vh;color:#e2e8f8}
+.topbar{height:52px;background:#0a0d14;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 24px;gap:16px}
+.tb-logo{font-size:15px;font-weight:700;letter-spacing:-.5px}
+.tb-logo span{color:#635BFF}
+.tb-nav{display:flex;gap:4px;margin-left:16px}
+.tb-link{padding:6px 12px;border-radius:6px;font-size:13px;color:#5a6a85;cursor:pointer;transition:.1s}
+.tb-link:hover{color:#a0b0c8;background:rgba(255,255,255,.04)}
+.tb-link.active{color:#e2e8f8;background:rgba(255,255,255,.06)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.tb-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#635BFF,#00d4ff);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.content{padding:24px;display:flex;flex-direction:column;gap:20px}
+.row-title{font-size:12px;font-weight:600;color:#3a4a60;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:#141824;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--c)}
+.kpi-label{font-size:11px;color:#3a4a60;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.kpi-value{font-size:32px;font-weight:700;color:#e2e8f8;letter-spacing:-1px;line-height:1}
+.kpi-delta{font-size:12px;font-weight:500;margin-top:8px;display:flex;align-items:center;gap:4px}
+.kpi-icon{position:absolute;top:16px;right:16px;font-size:18px;opacity:.3}
+.up{color:#00c864} .dn{color:#ff5e8a}
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.chart-card{background:#141824;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:20px}
+.chart-title{font-size:13px;font-weight:600;color:#c0cce0;margin-bottom:16px}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:80px}
+.bc-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bc-bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#635BFF,#9B8FFF);min-height:4px;transition:height .3s}
+.bc-label{font-size:9px;color:#3a4a60}
+.feed{display:flex;flex-direction:column;gap:8px}
+.feed-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.feed-item:last-child{border:none}
+.feed-avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.feed-text{flex:1;font-size:12px;color:#8090a8;line-height:1.4}
+.feed-time{font-size:10px;color:#2a3a50;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="tb-logo">Code<span>Mind</span></span>
+  <div class="tb-nav">
+    <div class="tb-link active">控制台</div>
+    <div class="tb-link">项目</div>
+    <div class="tb-link">智能体</div>
+    <div class="tb-link">报告</div>
+  </div>
+  <div class="tb-right">
+    <div style="font-size:12px;color:#3a4a60">2025年6月24日</div>
+    <div class="tb-avatar">李</div>
+  </div>
+</div>
+<div class="content">
+  <div>
+    <div class="row-title">核心指标</div>
+    <div class="kpi-row">
+      <div class="kpi" style="--c:#635BFF"><span class="kpi-icon">📁</span><div class="kpi-label">项目总数</div><div class="kpi-value">142</div><div class="kpi-delta up">↑ 本月增长 12%</div></div>
+      <div class="kpi" style="--c:#00c864"><span class="kpi-icon">👥</span><div class="kpi-label">活跃用户</div><div class="kpi-value">28</div><div class="kpi-delta up">↑ 本周增长 5%</div></div>
+      <div class="kpi" style="--c:#00d4ff"><span class="kpi-icon">✅</span><div class="kpi-label">完成率</div><div class="kpi-value">87%</div><div class="kpi-delta up">↑ 较上周 +3%</div></div>
+      <div class="kpi" style="--c:#ff5e8a"><span class="kpi-icon">⏰</span><div class="kpi-label">已逾期</div><div class="kpi-value">3</div><div class="kpi-delta dn">↑ 较昨日 +1</div></div>
+    </div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">本周任务完成情况</div>
+      <div class="bar-chart" id="bc"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">最近动态</div>
+      <div class="feed">
+        <div class="feed-item"><div class="feed-avatar" style="background:#635BFF">李明</div><div class="feed-text"><strong style="color:#c0cce0">李明</strong> 完成了设计系统 v2</div><div class="feed-time">5分钟前</div></div>
+        <div class="feed-item"><div class="feed-avatar" style="background:#10b981">王静</div><div class="feed-text"><strong style="color:#c0cce0">王静</strong> 提交了新的认证 PR</div><div class="feed-time">22分钟前</div></div>
+        <div class="feed-item"><div class="feed-avatar" style="background:#f59e0b">陈伟</div><div class="feed-text"><strong style="color:#c0cce0">陈伟</strong> 标记了 TaskQueue 中的 Bug</div><div class="feed-time">1小时前</div></div>
+        <div class="feed-item"><div class="feed-avatar" style="background:#ef4444">部署</div><div class="feed-text">生产环境（华东）部署 <strong style="color:#c0cce0">成功</strong></div><div class="feed-time">2小时前</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const data=[42,68,55,80,73,90,100];
+const days=['周一','周二','周三','周四','周五','周六','周日'];
+const bc=document.getElementById('bc');
+data.forEach((v,i)=>{
+  const col=document.createElement('div');col.className='bc-col';
+  col.innerHTML=`<div class="bc-bar" style="height:${v}%"></div><div class="bc-label">${days[i]}</div>`;
+  bc.appendChild(col);
+});
+</script>
+</body>
+</html>

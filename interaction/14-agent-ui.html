@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0d18;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;color:#d0d8e8;font-size:13px}
+.header{height:52px;background:#0d1020;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.logo{font-weight:800;font-size:15px;color:#a78bfa;letter-spacing:-.4px}
+.agent-badge{background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.2);border-radius:6px;padding:4px 10px;font-size:11px;color:#a78bfa;font-weight:600;display:flex;align-items:center;gap:6px}
+.agent-dot{width:6px;height:6px;border-radius:50%;background:#a78bfa;animation:pulse-dot 1.2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.stop-btn{padding:6px 14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:6px;font-size:12px;color:#ef4444;cursor:pointer;transition:.15s;font-family:inherit}
+.stop-btn:hover{background:rgba(239,68,68,.2)}
+.content{flex:1;padding:24px;display:grid;grid-template-columns:1fr 360px;gap:20px;overflow:auto}
+/* Timeline */
+.timeline-section{}
+.section-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#4a5568;font-weight:600;margin-bottom:16px}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:14px;position:relative;padding-bottom:24px}
+.tl-item:last-child{padding-bottom:0}
+.tl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:28px}
+.tl-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;position:relative;z-index:1}
+.tl-line{flex:1;width:2px;background:rgba(255,255,255,.06);margin:4px 0}
+.tl-item:last-child .tl-line{display:none}
+.tl-body{flex:1;padding-top:2px}
+.tl-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.tl-title{font-size:14px;font-weight:600;color:#e0e8f8}
+.tl-time{font-size:11px;color:#4a5568;margin-left:auto}
+.tl-status{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.s-done{background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.2)}
+.s-running{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.2)}
+.s-waiting{background:rgba(255,255,255,.04);color:#4a5568;border:1px solid rgba(255,255,255,.08)}
+.s-error{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2)}
+.tl-desc{font-size:12px;color:#6b7280;line-height:1.6;margin-bottom:8px}
+.tl-output{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:6px;padding:10px 12px;font-family:'Courier New',monospace;font-size:11px;color:#9cdcfe;line-height:1.7}
+.progress-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;margin-bottom:8px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#635BFF,#a78bfa);transition:width .5s ease}
+.progress-fill.running{animation:shimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,#635BFF,#a78bfa,#635BFF)}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* Side panel */
+.side-panel{}
+.info-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:16px;margin-bottom:12px}
+.ic-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#4a5568;font-weight:600;margin-bottom:12px}
+.ic-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px}
+.ic-row:last-child{border:none}
+.ic-label{color:#6b7280}
+.ic-val{color:#e0e8f8;font-weight:500}
+.ic-val.good{color:#10b981}
+.ic-val.warn{color:#f59e0b}
+/* Sub-tasks */
+.subtask{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px}
+.subtask:last-child{border:none}
+.subtask-check{width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.sc-done{background:#10b981;color:#fff}
+.sc-run{background:rgba(167,139,250,.2);color:#a78bfa;animation:pulse-dot 1.2s infinite}
+.sc-wait{background:rgba(255,255,255,.06);color:#4a5568}
+.subtask-name{flex:1;color:#c0cce0}
+.subtask-time{font-size:10px;color:#4a5568}
+/* Log */
+.log-area{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:11px;line-height:1.7;max-height:140px;overflow-y:auto}
+.log-area::-webkit-scrollbar{width:3px}.log-area::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08)}
+.log-line{display:block;color:#6b7280}
+.log-line .ts{color:#3a4a60}
+.log-line .ok{color:#10b981}
+.log-line .info{color:#9cdcfe}
+.log-line .warn{color:#f59e0b}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="logo">CodeMind</span>
+  <div class="agent-badge"><div class="agent-dot"></div>智能体运行中</div>
+  <div class="header-right">
+    <span style="font-size:11px;color:#4a5568">正在分析 codemind-core · 已运行 1 分 42 秒</span>
+    <button class="stop-btn">■ 停止</button>
+  </div>
+</div>
+<div class="content">
+  <div class="timeline-section">
+    <div class="section-title">执行时间轴</div>
+    <div class="timeline">
+      <!-- 步骤 1 完成 -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-icon" style="background:rgba(16,185,129,.15);border:1.5px solid rgba(16,185,129,.3)">✓</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-header">
+            <span class="tl-title">仓库扫描</span>
+            <span class="tl-status s-done">已完成</span>
+            <span class="tl-time">0:12</span>
+          </div>
+          <div class="tl-desc">扫描了 3 个包中的 847 个文件，识别出 TypeScript、JSON 和 Markdown 文件类型。</div>
+          <div class="tl-output">✓ 已索引 847 个文件 · 12 个入口点 · 3 个包</div>
+        </div>
+      </div>
+      <!-- 步骤 2 完成 -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-icon" style="background:rgba(16,185,129,.15);border:1.5px solid rgba(16,185,129,.3)">✓</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-header">
+            <span class="tl-title">AST 解析</span>
+            <span class="tl-status s-done">已完成</span>
+            <span class="tl-time">0:38</span>
+          </div>
+          <div class="tl-desc">为所有 TypeScript 源文件构建了抽象语法树，提取出含 2,341 个命名导出的符号表。</div>
+          <div class="tl-output">✓ 2,341 个符号 · 89 个接口 · 156 个函数</div>
+        </div>
+      </div>
+      <!-- 步骤 3 运行中 -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-icon" style="background:rgba(167,139,250,.15);border:1.5px solid rgba(167,139,250,.3);animation:spin 2s linear infinite">⟳</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-header">
+            <span class="tl-title">依赖分析</span>
+            <span class="tl-status s-running">运行中</span>
+            <span class="tl-time">1:02 →</span>
+          </div>
+          <div class="tl-desc">正在构建调用图和导入依赖树，检测循环依赖和无效代码路径。</div>
+          <div class="progress-bar"><div class="progress-fill running" id="prog1" style="width:72%"></div></div>
+          <div class="tl-output" id="live-log">正在分析: src/agents/AgentPool.ts<span id="cursor" style="animation:blink 1s step-end infinite">_</span></div>
+        </div>
+      </div>
+      <!-- 步骤 4 等待中 -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-icon" style="background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);color:#4a5568">4</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-header">
+            <span class="tl-title">问题检测</span>
+            <span class="tl-status s-waiting">等待中</span>
+          </div>
+          <div class="tl-desc">将扫描内存泄漏、竞态条件和类型安全违规。</div>
+        </div>
+      </div>
+      <!-- 步骤 5 等待中 -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-icon" style="background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);color:#4a5568">5</div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-header">
+            <span class="tl-title">生成报告</span>
+            <span class="tl-status s-waiting">等待中</span>
+          </div>
+          <div class="tl-desc">生成包含可操作建议的完整分析报告。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="side-panel">
+    <div class="info-card">
+      <div class="ic-title">运行摘要</div>
+      <div class="ic-row"><span class="ic-label">智能体</span><span class="ic-val">code-analyzer-v2</span></div>
+      <div class="ic-row"><span class="ic-label">步骤</span><span class="ic-val">3 / 5</span></div>
+      <div class="ic-row"><span class="ic-label">已用时</span><span class="ic-val">1 分 42 秒</span></div>
+      <div class="ic-row"><span class="ic-label">Token 用量</span><span class="ic-val warn">18,420</span></div>
+      <div class="ic-row"><span class="ic-label">状态</span><span class="ic-val good">进行中</span></div>
+    </div>
+    <div class="info-card">
+      <div class="ic-title">当前步骤子任务</div>
+      <div class="subtask"><div class="subtask-check sc-done">✓</div><span class="subtask-name">构建导入图</span><span class="subtask-time">8s</span></div>
+      <div class="subtask"><div class="subtask-check sc-done">✓</div><span class="subtask-name">检测循环依赖</span><span class="subtask-time">14s</span></div>
+      <div class="subtask"><div class="subtask-check sc-run">⟳</div><span class="subtask-name">追踪调用路径</span><span class="subtask-time">…</span></div>
+      <div class="subtask"><div class="subtask-check sc-wait">○</div><span class="subtask-name">评估耦合度</span><span class="subtask-time">—</span></div>
+    </div>
+    <div class="info-card">
+      <div class="ic-title">实时日志</div>
+      <div class="log-area" id="log-area">
+        <span class="log-line"><span class="ts">[01:38]</span> <span class="ok">✓</span> AST 解析完成</span>
+        <span class="log-line"><span class="ts">[01:40]</span> <span class="info">→</span> 开始依赖分析</span>
+        <span class="log-line"><span class="ts">[01:44]</span> <span class="info">→</span> 已加载 156 个模块</span>
+        <span class="log-line"><span class="ts">[01:52]</span> <span class="warn">!</span> 循环依赖: TaskQueue ↔ AgentPool</span>
+        <span class="log-line"><span class="ts">[02:01]</span> <span class="info">→</span> 追踪调用路径中…</span>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+</style>
+<script>
+const files=['src/agents/AgentPool.ts','src/hooks/useAgentOrchestrator.ts','src/utils/TaskQueue.ts','src/types/index.ts','src/agents/BaseAgent.ts'];
+let fi=0,prog=72;
+setInterval(()=>{
+  fi=(fi+1)%files.length;
+  document.getElementById('live-log').innerHTML=`正在分析: ${files[fi]}<span id="cursor" style="animation:blink 1s step-end infinite">_</span>`;
+  prog=Math.min(99,prog+Math.random()*3);
+  document.getElementById('prog1').style.width=prog+'%';
+},1800);
+const log=document.getElementById('log-area');
+let li=0;
+const logMsgs=[['info','→ 解析传递依赖'],['info','→ 构建调用图'],['warn','! AgentPool 耦合度过高'],['info','→ 评估 89 个接口']];
+setInterval(()=>{
+  const [cls,msg]=logMsgs[li%logMsgs.length];li++;
+  const now=new Date();const ts=`0${now.getMinutes()}`.slice(-2)+':'+`0${now.getSeconds()}`.slice(-2);
+  const line=document.createElement('span');line.className='log-line';
+  line.innerHTML=`<span class="ts">[${ts}]</span> <span class="${cls}">${cls==='warn'?'!':'→'}</span> ${msg}`;
+  log.appendChild(line);log.scrollTop=log.scrollHeight;
+},2400);
+</script>
+</body>
+</html>

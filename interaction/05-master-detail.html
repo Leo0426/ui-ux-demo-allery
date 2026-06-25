@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f8f9fc;font-family:system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:48px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.tb-title{font-size:15px;font-weight:700;color:#1a1a2e}
+.tb-count{font-size:11px;color:#9ca3af;background:#f3f4f6;padding:2px 8px;border-radius:10px}
+.search{flex:1;max-width:240px;position:relative;margin-left:auto}
+.search input{width:100%;padding:6px 10px 6px 30px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;outline:none;color:#374151}
+.search::before{content:'🔍';position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px}
+.layout{display:flex;flex:1;overflow:hidden}
+.master{width:320px;flex-shrink:0;background:#fff;border-right:1px solid #e5e7eb;overflow-y:auto;display:flex;flex-direction:column}
+.master-head{padding:12px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:8px}
+.filter-btn{font-size:11px;padding:4px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#374151;cursor:pointer;transition:.1s}
+.filter-btn.active{background:#635BFF;color:#fff;border-color:#635BFF}
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid #f7f7f7;cursor:pointer;transition:.1s;position:relative}
+.task-item:hover{background:#f9f9ff}
+.task-item.selected{background:#f5f3ff}
+.task-item.selected::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#635BFF}
+.check{width:16px;height:16px;border:1.5px solid #d1d5db;border-radius:4px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;transition:.15s}
+.check.done{background:#10b981;border-color:#10b981;color:#fff}
+.task-body{flex:1;min-width:0}
+.task-title{font-size:13px;font-weight:500;color:#1a1a2e;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-item.done-item .task-title{text-decoration:line-through;color:#9ca3af}
+.task-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:500}
+.t-design{background:#ede9fe;color:#7c3aed}
+.t-bug{background:#fee2e2;color:#dc2626}
+.t-feat{background:#d1fae5;color:#065f46}
+.t-review{background:#fef3c7;color:#92400e}
+.due{font-size:10px;color:#9ca3af}
+.detail{flex:1;background:#fff;overflow-y:auto;padding:28px 32px}
+.detail-tag{display:inline-block;margin-bottom:12px}
+.detail h1{font-size:22px;font-weight:700;color:#1a1a2e;margin-bottom:16px;line-height:1.3}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;padding:16px;background:#f9fafb;border-radius:10px}
+.meta-item .meta-label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.meta-item .meta-val{font-size:13px;color:#374151;font-weight:500;display:flex;align-items:center;gap:6px}
+.priority-dot{width:8px;height:8px;border-radius:50%}
+.p-high{background:#ef4444} .p-medium{background:#f59e0b} .p-low{background:#10b981}
+.detail-desc{font-size:14px;color:#4b5563;line-height:1.75;margin-bottom:24px}
+.comments-title{font-size:13px;font-weight:600;color:#374151;margin-bottom:14px;border-top:1px solid #f0f0f0;padding-top:20px}
+.comment{display:flex;gap:10px;margin-bottom:14px}
+.comment-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.comment-body .comment-header{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.comment-name{font-size:12px;font-weight:600;color:#374151}
+.comment-time{font-size:11px;color:#9ca3af}
+.comment-text{font-size:13px;color:#4b5563;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="tb-title">任务</span><span class="tb-count">6 项</span>
+  <div class="search"><input placeholder="搜索任务…"></div>
+</div>
+<div class="layout">
+  <div class="master">
+    <div class="master-head">
+      <button class="filter-btn active">全部</button>
+      <button class="filter-btn">进行中</button>
+      <button class="filter-btn">已完成</button>
+    </div>
+    <div id="task-list"></div>
+  </div>
+  <div class="detail" id="detail"></div>
+</div>
+<script>
+const tasks=[
+  {id:1,title:'重构 useAgentOrchestrator Hook',tag:'design',priority:'high',due:'6月27日',assignee:'李明',desc:'当前 Hook 职责过于混杂，需要将重试逻辑提取为独立工具函数，并全面改善 TypeScript 类型定义。',comments:[{name:'王静',color:'#10b981',text:'类型部分我可以协助，在 BaseAgent 重构中已有一些思路。',time:'2小时前'},{name:'陈伟',color:'#f59e0b',text:'也请关注内存泄漏 #140 工单，可能有关联。',time:'1小时前'}]},
+  {id:2,title:'为智能体池添加取消支持',tag:'feat',priority:'medium',due:'6月30日',assignee:'王静',desc:'用户需要能够取消长时间运行的智能体任务，而不必关闭整个池。采用基于 AbortController 的方案实现。',comments:[{name:'李明',color:'#635BFF',text:'这个功能阻塞了移动端客户端，优先级应该提高。',time:'3小时前'}]},
+  {id:3,title:'TaskQueue 在高负载下内存泄漏',tag:'bug',priority:'high',due:'6月25日',assignee:'陈伟',desc:'在持续高负载测试（>500 并发任务）下，堆内存持续增长。疑似原因是任务完成后事件监听器未被清理。',comments:[]},
+  {id:4,title:'更新依赖图可视化',tag:'design',priority:'low',due:'7月5日',assignee:'李明',desc:'当前基于 SVG 的图表在节点超过 50 个后性能下降明显，考虑迁移至基于 WebGL 的渲染方案。',comments:[]},
+  {id:5,title:'实现语义搜索索引器',tag:'feat',priority:'medium',due:'7月10日',assignee:'—',desc:'构建代码语义搜索的向量管道，需要对 TypeScript AST 节点建立索引，而不仅仅是原始文本。',comments:[]},
+  {id:6,title:'为 dispatch() 编写测试',tag:'review',priority:'low',due:'7月8日',assignee:'王静',desc:'dispatch 函数当前测试覆盖率仅 42%，需要提升至 80% 并覆盖超时与重试的边界场景。',comments:[]},
+];
+const tagColors={design:'t-design',feat:'t-feat',bug:'t-bug',review:'t-review'};
+const tagLabels={design:'设计',feat:'功能',bug:'缺陷',review:'审查'};
+const priorityColors={high:'p-high',medium:'p-medium',low:'p-low'};
+const priorityLabels={high:'高',medium:'中',low:'低'};
+const avatarColors={'李明':'#635BFF','王静':'#10b981','陈伟':'#f59e0b','—':'#999'};
+
+function renderList(){
+  const el=document.getElementById('task-list');
+  el.innerHTML=tasks.map(t=>`
+    <div class="task-item ${selectedId===t.id?'selected':''}" onclick="select(${t.id})">
+      <div class="check ${t.id===6?'done':''}">✓</div>
+      <div class="task-body">
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta"><span class="tag ${tagColors[t.tag]}">${tagLabels[t.tag]}</span><span class="due">截止 ${t.due}</span></div>
+      </div>
+    </div>`).join('');
+}
+function renderDetail(t){
+  const ac=avatarColors[t.assignee]||'#999';
+  document.getElementById('detail').innerHTML=`
+    <span class="tag ${tagColors[t.tag]} detail-tag">${tagLabels[t.tag]}</span>
+    <h1>${t.title}</h1>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="meta-label">负责人</div><div class="meta-val"><div style="width:20px;height:20px;border-radius:50%;background:${ac};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff">${(t.assignee[0]||'?')}</div>${t.assignee}</div></div>
+      <div class="meta-item"><div class="meta-label">优先级</div><div class="meta-val"><div class="priority-dot ${priorityColors[t.priority]}"></div>${priorityLabels[t.priority]}</div></div>
+      <div class="meta-item"><div class="meta-label">截止日期</div><div class="meta-val">2025年${t.due}</div></div>
+      <div class="meta-item"><div class="meta-label">状态</div><div class="meta-val">进行中</div></div>
+    </div>
+    <div class="detail-desc">${t.desc}</div>
+    ${t.comments.length?`<div class="comments-title">评论（${t.comments.length}）</div>${t.comments.map(c=>`<div class="comment"><div class="comment-avatar" style="background:${avatarColors[c.name]||'#635BFF'}">${c.name[0]}</div><div class="comment-body"><div class="comment-header"><span class="comment-name">${c.name}</span><span class="comment-time">${c.time}</span></div><div class="comment-text">${c.text}</div></div></div>`).join('')}`:''}`;
+}
+let selectedId=1;
+function select(id){selectedId=id;renderList();renderDetail(tasks.find(t=>t.id===id))}
+renderList();renderDetail(tasks[0]);
+</script>
+</body>
+</html>

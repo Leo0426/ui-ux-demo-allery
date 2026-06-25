@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;color:#1a1a2e;font-size:13px}
+.toolbar{height:44px;background:#f8f9fc;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0}
+.nav-btn{width:28px;height:28px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6b7280;transition:.1s}
+.nav-btn:hover{background:#f3f4f6;border-color:#d1d5db}
+.breadcrumb{display:flex;align-items:center;gap:4px;flex:1;padding:0 8px}
+.bc-item{font-size:13px;color:#6b7280;cursor:pointer;padding:3px 6px;border-radius:4px;transition:.1s}
+.bc-item:hover{background:#f3f4f6;color:#374151}
+.bc-item.active{color:#374151;font-weight:500}
+.bc-sep{color:#d1d5db;font-size:11px}
+.view-btns{display:flex;border:1px solid #e5e7eb;border-radius:6px;overflow:hidden}
+.view-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#6b7280;border-right:1px solid #e5e7eb;background:#fff;transition:.1s}
+.view-btn:last-child{border:none}
+.view-btn.active{background:#f3f4f6;color:#374151}
+.sort-select{padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;color:#374151;background:#fff;outline:none;cursor:pointer}
+.layout{display:flex;flex:1;overflow:hidden}
+.tree-panel{width:220px;border-right:1px solid #e5e7eb;background:#f9fafb;overflow-y:auto;flex-shrink:0;padding:8px 0}
+.tree-panel::-webkit-scrollbar{width:3px}.tree-panel::-webkit-scrollbar-thumb{background:#e5e7eb}
+.tree-item{display:flex;align-items:center;gap:5px;padding:4px 8px;cursor:pointer;border-radius:0;font-size:12px;color:#374151;transition:.1s;white-space:nowrap}
+.tree-item:hover{background:#f3f4f6}
+.tree-item.active{background:#ede9fe;color:#635BFF}
+.tree-toggle{width:12px;font-size:9px;color:#9ca3af;flex-shrink:0}
+.tree-icon{font-size:13px;flex-shrink:0}
+.file-area{flex:1;overflow:auto;padding:16px}
+.file-area::-webkit-scrollbar{width:4px}.file-area::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:2px}
+.grid-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
+.list-view{display:flex;flex-direction:column;gap:1px}
+.list-header{display:grid;grid-template-columns:1fr 80px 80px 60px;gap:0;padding:6px 10px;font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #f0f0f0;margin-bottom:2px}
+.file-card{border:1.5px solid transparent;border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;transition:.15s}
+.file-card:hover{background:#f3f4f6;border-color:#e5e7eb}
+.file-card.selected{background:#ede9fe;border-color:#c4b5fd}
+.file-icon{font-size:28px;margin-bottom:6px}
+.file-name{font-size:11px;color:#374151;word-break:break-all;line-height:1.3}
+.file-row{display:grid;grid-template-columns:1fr 80px 80px 60px;gap:0;padding:7px 10px;border-radius:4px;cursor:pointer;transition:.1s;align-items:center}
+.file-row:hover{background:#f3f4f6}
+.file-row.selected{background:#ede9fe}
+.file-row-name{display:flex;align-items:center;gap:8px;font-size:12px;color:#374151}
+.file-row-meta{font-size:11px;color:#9ca3af}
+.statusbar{height:28px;background:#f8f9fc;border-top:1px solid #e5e7eb;display:flex;align-items:center;padding:0 16px;gap:16px;flex-shrink:0;font-size:11px;color:#9ca3af}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="nav-btn">←</button>
+  <button class="nav-btn">→</button>
+  <button class="nav-btn">↑</button>
+  <div class="breadcrumb">
+    <span class="bc-item" onclick="nav('home')">主目录</span><span class="bc-sep">›</span>
+    <span class="bc-item" onclick="nav('projects')">项目</span><span class="bc-sep">›</span>
+    <span class="bc-item" onclick="nav('app')">codemind-core</span><span class="bc-sep">›</span>
+    <span class="bc-item active">src</span>
+  </div>
+  <select class="sort-select" onchange="sortBy=this.value;render()">
+    <option value="name">排序：名称</option>
+    <option value="date">排序：日期</option>
+    <option value="size">排序：大小</option>
+  </select>
+  <div class="view-btns">
+    <div class="view-btn active" id="vg" onclick="setView('grid')">⊞</div>
+    <div class="view-btn" id="vl" onclick="setView('list')">☰</div>
+  </div>
+</div>
+<div class="layout">
+  <div class="tree-panel">
+    <div class="tree-item" onclick=""><span class="tree-toggle">▶</span><span class="tree-icon">📁</span>codemind-core</div>
+    <div class="tree-item active"><span class="tree-toggle" style="visibility:hidden">▶</span><span style="width:12px;display:inline-block"></span><span class="tree-icon">📂</span>src</div>
+    <div class="tree-item"><span class="tree-toggle">▶</span><span style="width:12px;display:inline-block"></span><span style="width:12px;display:inline-block"></span><span class="tree-icon">📂</span>hooks</div>
+    <div class="tree-item"><span class="tree-toggle">▶</span><span style="width:12px;display:inline-block"></span><span style="width:12px;display:inline-block"></span><span class="tree-icon">📂</span>agents</div>
+    <div class="tree-item"><span class="tree-toggle" style="visibility:hidden"></span><span style="width:12px;display:inline-block"></span><span style="width:12px;display:inline-block"></span><span class="tree-icon">📂</span>types</div>
+    <div class="tree-item"><span class="tree-toggle">▶</span><span class="tree-icon">📂</span>__tests__</div>
+    <div class="tree-item"><span class="tree-toggle" style="visibility:hidden"></span><span class="tree-icon">📄</span>package.json</div>
+    <div class="tree-item"><span class="tree-toggle" style="visibility:hidden"></span><span class="tree-icon">📄</span>tsconfig.json</div>
+  </div>
+  <div class="file-area" id="file-area"></div>
+</div>
+<div class="statusbar" id="statusbar">47 个项目 · 0 个已选中</div>
+
+<script>
+const files=[
+  {name:'hooks',icon:'📂',type:'文件夹',size:'—',date:'今天'},
+  {name:'agents',icon:'📂',type:'文件夹',size:'—',date:'今天'},
+  {name:'types',icon:'📂',type:'文件夹',size:'—',date:'昨天'},
+  {name:'utils',icon:'📂',type:'文件夹',size:'—',date:'6月22日'},
+  {name:'useAgentOrchestrator.ts',icon:'🔷',type:'ts',size:'4.2 KB',date:'今天'},
+  {name:'useAgentPool.ts',icon:'🔷',type:'ts',size:'2.1 KB',date:'今天'},
+  {name:'index.ts',icon:'🔷',type:'ts',size:'0.8 KB',date:'6月22日'},
+  {name:'AgentPool.ts',icon:'🔷',type:'ts',size:'5.6 KB',date:'昨天'},
+  {name:'BaseAgent.ts',icon:'🔷',type:'ts',size:'3.4 KB',date:'6月21日'},
+  {name:'CodeAnalyzer.ts',icon:'🔷',type:'ts',size:'7.2 KB',date:'今天'},
+  {name:'TaskQueue.ts',icon:'🔷',type:'ts',size:'2.9 KB',date:'6月20日'},
+  {name:'README.md',icon:'📝',type:'md',size:'1.2 KB',date:'6月20日'},
+];
+let view='grid',selected=new Set(),sortBy='name';
+function setView(v){view=v;document.getElementById('vg').classList.toggle('active',v==='grid');document.getElementById('vl').classList.toggle('active',v==='list');render();}
+function toggleSel(name){if(selected.has(name))selected.delete(name);else selected.add(name);render();}
+function render(){
+  const area=document.getElementById('file-area');
+  const sorted=[...files].sort((a,b)=>sortBy==='name'?a.name.localeCompare(b.name):sortBy==='size'?a.size.localeCompare(b.size):a.date.localeCompare(b.date));
+  if(view==='grid'){
+    area.className='file-area';
+    area.innerHTML=`<div class="grid-view">${sorted.map(f=>`<div class="file-card${selected.has(f.name)?' selected':''}" onclick="toggleSel('${f.name}')"><div class="file-icon">${f.icon}</div><div class="file-name">${f.name}</div></div>`).join('')}</div>`;
+  } else {
+    area.innerHTML=`<div class="list-view"><div class="list-header"><span>名称</span><span>大小</span><span>修改时间</span><span>类型</span></div>${sorted.map(f=>`<div class="file-row${selected.has(f.name)?' selected':''}" onclick="toggleSel('${f.name}')"><div class="file-row-name">${f.icon} ${f.name}</div><span class="file-row-meta">${f.size}</span><span class="file-row-meta">${f.date}</span><span class="file-row-meta">${f.type}</span></div>`).join('')}</div>`;
+  }
+  document.getElementById('statusbar').textContent=`${files.length} 个项目${selected.size?' · '+selected.size+' 个已选中':''}`;
+}
+render();
+</script>
+</body>
+</html>

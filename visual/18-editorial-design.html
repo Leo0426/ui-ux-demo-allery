@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fffef7;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'EB Garamond',Georgia,serif;color:#1a1a1a;padding:40px}
+.page{max-width:560px;width:100%}
+.issue-line{display:flex;align-items:center;gap:16px;margin-bottom:32px;padding-bottom:12px;border-bottom:2px solid #1a1a1a}
+.issue-num{font-family:'Playfair Display',serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#888}
+.issue-date{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-left:auto}
+.category{font-family:'Playfair Display',serif;font-size:10px;letter-spacing:5px;text-transform:uppercase;color:#c8a060;margin-bottom:12px}
+h1{font-family:'Playfair Display',serif;font-size:52px;font-weight:700;line-height:1.05;letter-spacing:-1.5px;color:#1a1a1a;margin-bottom:16px}
+h1 em{font-style:italic;color:#4a4a4a}
+.byline{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.author-avatar{width:32px;height:32px;border-radius:50%;background:#d4b890;display:flex;align-items:center;justify-content:center;font-size:13px}
+.byline-text{font-size:13px;color:#666}
+.byline-text strong{color:#1a1a1a;font-weight:400}
+.divider-ornament{text-align:center;font-size:18px;color:#c8a060;margin-bottom:24px;letter-spacing:8px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:28px}
+.lead{font-size:18px;line-height:1.7;color:#1a1a1a;font-style:italic}
+.body-text{font-size:15px;line-height:1.85;color:#444}
+.pull-quote{border-left:3px solid #c8a060;padding:12px 0 12px 20px;margin:24px 0;font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:#2a2a2a;line-height:1.4}
+.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid #e0d8c0}
+.tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#888;border:1px solid #d0c8a8;padding:4px 10px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="issue-line"><span class="issue-num">设计季刊 · 第 12 期</span><span class="issue-date">2025 年 6 月</span></div>
+  <div class="category">界面设计</div>
+  <h1>留白的<em>艺术</em></h1>
+  <div class="byline">
+    <div class="author-avatar">陈</div>
+    <div class="byline-text">作者：<strong>陈明</strong> · 阅读约 8 分钟</div>
+  </div>
+  <div class="divider-ornament">⁂</div>
+  <div class="columns">
+    <p class="lead">好的设计，不在于你加了什么，而在于你选择舍弃了什么。</p>
+    <p class="body-text">最强大的界面是那些会消失的界面。当用户在完成任务时无需思考界面本身，设计便实现了其最高使命。</p>
+  </div>
+  <div class="pull-quote">「简洁并非复杂的缺席，而是对复杂的驾驭。」</div>
+  <div class="tag-row">
+    <span class="tag">字体排印</span>
+    <span class="tag">极简主义</span>
+    <span class="tag">编辑设计</span>
+    <span class="tag">界面理论</span>
+  </div>
+</div>
+</body>
+</html>

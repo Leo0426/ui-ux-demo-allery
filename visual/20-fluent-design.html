@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f3f3f3;font-family:'Segoe UI',system-ui,sans-serif;display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+.nav{width:200px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-right:1px solid rgba(0,0,0,.08);padding:12px 0}
+.nav-header{padding:12px 16px 16px;font-size:18px;font-weight:600;color:#1a1a1a;letter-spacing:-.3px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;color:#242424;cursor:pointer;margin:1px 6px;border-radius:4px;position:relative;transition:.1s;overflow:hidden}
+.nav-item::before{content:'';position:absolute;inset:0;background:rgba(0,120,212,0);transition:.15s}
+.nav-item:hover::before{background:rgba(0,0,0,.04)}
+.nav-item.active{background:rgba(0,120,212,.08);color:#0078d4;font-weight:500}
+.nav-item.active::after{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:#0078d4;border-radius:0 2px 2px 0}
+.nav-icon{font-size:15px;width:20px;text-align:center}
+.main{flex:1;padding:32px;background:#f3f3f3;display:flex;align-items:center;justify-content:center}
+.card{background:#fff;border-radius:8px;width:340px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.13),0 .3px .9px rgba(0,0,0,.11)}
+.card-header{background:#0078d4;height:80px;border-radius:8px 8px 0 0;padding:16px;display:flex;align-items:flex-end;gap:12px}
+.avatar{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:20px}
+.card-title-wrap .name{color:#fff;font-size:17px;font-weight:600}
+.card-title-wrap .sub{color:rgba(255,255,255,.7);font-size:12px;margin-top:1px}
+.card-body{padding:20px}
+.fluent-stats{display:flex;gap:16px;margin-bottom:20px}
+.fstat{flex:1;background:#f9f9f9;border-radius:4px;padding:12px;border:1px solid #e0e0e0}
+.fstat-n{font-size:22px;font-weight:600;color:#1a1a1a}
+.fstat-l{font-size:11px;color:#757575;margin-top:3px}
+.fluent-bar{height:2px;background:#e0e0e0;border-radius:1px;margin-bottom:20px;overflow:hidden}
+.fluent-fill{height:100%;background:linear-gradient(90deg,#0078d4,#00b7c3);border-radius:1px}
+.btn-row{display:flex;gap:8px}
+.btn{flex:1;padding:9px;border-radius:4px;font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #0078d4;transition:.1s}
+.btn-outline{background:#fff;color:#0078d4}
+.btn-outline:hover{background:#f0f7ff}
+.btn-fill{background:#0078d4;color:#fff;border-color:#0078d4}
+.btn-fill:hover{background:#106ebe}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-header">工作区</div>
+  <div class="nav-item active"><span class="nav-icon">👤</span>主页</div>
+  <div class="nav-item"><span class="nav-icon">📁</span>项目</div>
+  <div class="nav-item"><span class="nav-icon">✅</span>任务</div>
+  <div class="nav-item"><span class="nav-icon">📊</span>报告</div>
+  <div class="nav-item"><span class="nav-icon">⚙️</span>设置</div>
+</div>
+<div class="main">
+  <div class="card">
+    <div class="card-header">
+      <div class="avatar">👤</div>
+      <div class="card-title-wrap"><div class="name">陈明</div><div class="sub">产品设计师</div></div>
+    </div>
+    <div class="card-body">
+      <div class="fluent-stats">
+        <div class="fstat"><div class="fstat-n">142</div><div class="fstat-l">项目</div></div>
+        <div class="fstat"><div class="fstat-n">98%</div><div class="fstat-l">评分</div></div>
+        <div class="fstat"><div class="fstat-n">8年</div><div class="fstat-l">经验</div></div>
+      </div>
+      <div class="fluent-bar"><div class="fluent-fill" style="width:82%"></div></div>
+      <div class="btn-row">
+        <button class="btn btn-outline">发消息</button>
+        <button class="btn btn-fill">查看主页</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

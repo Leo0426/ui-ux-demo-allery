@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f8f8f8;background-image:radial-gradient(#ddd 1px,transparent 1px);background-size:20px 20px;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Courier New',monospace}
+.card{border:2px solid #999;padding:32px;width:300px;background:#fff}
+.label{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:#aaa;margin-bottom:6px}
+.avatar-box{width:72px;height:72px;border:2px solid #aaa;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative;background:#f0f0f0}
+.avatar-box::before,.avatar-box::after{content:'';position:absolute;background:#aaa}
+.avatar-box::before{width:2px;height:100%}
+.avatar-box::after{height:2px;width:100%}
+.ph-text{display:block;background:#e0e0e0;border-radius:0;margin-bottom:8px}
+.name-ph{height:24px;width:80%;margin:0 auto 6px}
+.role-ph{height:10px;width:55%;margin:0 auto 28px}
+.divider{border-top:1px dashed #bbb;margin-bottom:20px}
+.stats{display:flex;gap:12px;margin-bottom:24px}
+.stat-box{flex:1;border:1px solid #bbb;padding:12px 6px;text-align:center}
+.stat-n{font-size:20px;font-weight:700;color:#555}
+.stat-l{height:8px;background:#e0e0e0;margin-top:6px}
+.btn-ph{display:block;border:2px solid #888;height:44px;line-height:40px;text-align:center;font-size:11px;color:#888;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+.btn-ph:hover{background:#f0f0f0}
+.annotation{position:absolute;font-size:9px;color:#f56;border-top:1px dashed #f56;padding-top:4px;white-space:nowrap}
+.frame{position:relative;border:1px dashed #ccc;padding:8px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="label">个人卡片组件</div>
+  <div class="frame">
+    <div class="avatar-box"></div>
+    <div class="ph-text name-ph"></div>
+    <div class="ph-text role-ph"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="stats">
+    <div class="stat-box"><div class="stat-n">—</div><div class="stat-l"></div></div>
+    <div class="stat-box"><div class="stat-n">—</div><div class="stat-l"></div></div>
+    <div class="stat-box"><div class="stat-n">—</div><div class="stat-l"></div></div>
+  </div>
+  <div class="btn-ph">[ 行动按钮 ]</div>
+</div>
+</body>
+</html>
