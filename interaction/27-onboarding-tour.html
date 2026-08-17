@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Onboarding Tour</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f6f7fb;
+            color: #22283a;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh
+        }
+
+        .app {
+            max-width: 860px;
+            margin: 36px auto;
+            padding: 0 20px
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #fff;
+            border: 1px solid #e6e9f2;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 18px
+        }
+
+        .logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 15px
+        }
+
+        .topbar h1 {
+            font-size: 16px;
+            margin: 0
+        }
+
+        .topbar p {
+            font-size: 11px;
+            color: #9aa3b8;
+            margin: 2px 0 0
+        }
+
+        .restart {
+            margin-left: auto;
+            border: 1px solid #dfe4f0;
+            background: #fff;
+            color: #6366f1;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .restart:hover {
+            background: #eef0ff
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #e6e9f2;
+            border-radius: 12px;
+            padding: 18px
+        }
+
+        .card .icon {
+            font-size: 22px
+        }
+
+        .card h3 {
+            font-size: 14px;
+            margin: 10px 0 6px
+        }
+
+        .card p {
+            font-size: 12px;
+            color: #9aa3b8;
+            margin: 0;
+            line-height: 1.6
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e6e9f2;
+            border-radius: 12px;
+            padding: 20px
+        }
+
+        .panel h3 {
+            font-size: 14px;
+            margin: 0 0 14px
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px
+        }
+
+        .task:hover {
+            background: #f6f7fb
+        }
+
+        .task input {
+            accent-color: #6366f1
+        }
+
+        .task.done span {
+            text-decoration: line-through;
+            color: #b6bccd
+        }
+
+        /* ── Tour overlay ── */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none
+        }
+
+        .overlay.on {
+            display: block
+        }
+
+        .mask {
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 23, 40, .55);
+            transition: .3s
+        }
+
+        .spot {
+            position: absolute;
+            border-radius: 12px;
+            box-shadow: 0 0 0 9999px rgba(20, 23, 40, .55), 0 0 0 3px #6366f1, 0 0 24px rgba(99, 102, 241, .6);
+            transition: all .35s ease;
+            pointer-events: none
+        }
+
+        .tip {
+            position: absolute;
+            width: 280px;
+            background: #fff;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 18px 50px rgba(20, 23, 40, .28);
+            transition: all .35s ease;
+            transform: translate(-50%, 0)
+        }
+
+        .tip .step-tag {
+            font-size: 10px;
+            font-weight: 700;
+            color: #6366f1;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .tip h4 {
+            font-size: 15px;
+            margin: 8px 0 6px
+        }
+
+        .tip p {
+            font-size: 12px;
+            color: #6b748c;
+            line-height: 1.65;
+            margin: 0 0 14px
+        }
+
+        .tip-foot {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .dots {
+            display: flex;
+            gap: 5px;
+            flex: 1
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #dfe3ef;
+            transition: .25s
+        }
+
+        .dot.cur {
+            background: #6366f1;
+            width: 18px;
+            border-radius: 4px
+        }
+
+        .tbtn {
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #6366f1;
+            color: #fff
+        }
+
+        .tbtn.ghost {
+            background: transparent;
+            color: #9aa3b8
+        }
+
+        .finish-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            text-align: center;
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px 24px;
+            box-shadow: 0 24px 60px rgba(20, 23, 40, .3);
+            display: none
+        }
+
+        .finish-card.on {
+            display: block
+        }
+
+        .finish-card .big {
+            font-size: 38px
+        }
+
+        .finish-card h4 {
+            margin: 12px 0 6px;
+            font-size: 17px
+        }
+
+        .finish-card p {
+            font-size: 12px;
+            color: #6b748c;
+            margin: 0 0 18px;
+            line-height: 1.6
+        }
+
+        @media(max-width:640px) {
+            .cards {
+                grid-template-columns: 1fr
+            }
+
+            .tip {
+                width: calc(100vw - 40px)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <div class="topbar" id="el-welcome">
+            <div class="logo">N</div>
+            <div>
+                <h1>Nova 工作台</h1>
+                <p>欢迎使用，先花 30 秒了解一下界面</p>
+            </div>
+            <button class="restart" id="el-restart" onclick="startTour()">▶ 重新播放引导</button>
+        </div>
+        <div class="cards">
+            <div class="card" id="el-create">
+                <div class="icon">✨</div>
+                <h3>快速创建</h3>
+                <p>从一个想法开始，几秒钟生成项目初稿。</p>
+            </div>
+            <div class="card" id="el-collab">
+                <div class="icon">👥</div>
+                <h3>实时协作</h3>
+                <p>邀请成员，所有人的编辑实时同步。</p>
+            </div>
+            <div class="card" id="el-insight">
+                <div class="icon">📈</div>
+                <h3>数据洞察</h3>
+                <p>自动汇总关键指标，趋势一目了然。</p>
+            </div>
+        </div>
+        <div class="panel" id="el-tasks">
+            <h3>入门清单</h3>
+            <label class="task done"><input type="checkbox" checked disabled><span>创建工作区</span></label>
+            <label class="task"><input type="checkbox"
+                    onclick="this.parentElement.classList.toggle('done',this.checked)"><span>完成产品导览</span></label>
+            <label class="task"><input type="checkbox"
+                    onclick="this.parentElement.classList.toggle('done',this.checked)"><span>邀请第一位成员</span></label>
+        </div>
+    </main>
+    <div class="overlay" id="overlay">
+        <div class="mask" onclick="endTour()"></div>
+        <div class="spot" id="spot"></div>
+        <div class="tip" id="tip">
+            <div class="step-tag" id="tipTag">第 1 / 4 步</div>
+            <h4 id="tipTitle"></h4>
+            <p id="tipText"></p>
+            <div class="tip-foot">
+                <div class="dots" id="dots"></div>
+                <button class="tbtn ghost" onclick="endTour()">跳过</button>
+                <button class="tbtn" id="nextBtn" onclick="nextStep()">下一步</button>
+            </div>
+        </div>
+        <div class="finish-card" id="finish">
+            <div class="big">🎉</div>
+            <h4>导览完成！</h4>
+            <p>你已经了解了核心功能。现在开始创建你的第一个项目吧。</p>
+            <button class="tbtn" onclick="closeAll()">开始使用</button>
+        </div>
+    </div>
+    <script>
+        const STEPS = [
+            { el: 'el-welcome', t: '欢迎来到 Nova', x: '这里是你的工作台入口，所有项目和动态都从这里开始。', pos: 'bottom' },
+            { el: 'el-create', t: '快速创建', x: '点击任意功能卡片即可进入对应流程，"快速创建"是最常用的起点。', pos: 'bottom' },
+            { el: 'el-tasks', t: '入门清单', x: '跟着清单逐项完成新手任务，勾选进度会实时保存。', pos: 'top' },
+            { el: 'el-restart', t: '随时回放', x: '忘记某个功能？点击这里可以随时重新播放整段引导。', pos: 'bottom' },
+        ];
+        let cur = 0;
+        const $ = id => document.getElementById(id);
+        function startTour() { cur = 0; $('overlay').classList.add('on'); $('finish').classList.remove('on'); renderStep() }
+        function renderStep() {
+            const s = STEPS[cur], r = $(s.el).getBoundingClientRect(), pad = 8;
+            const spot = $('spot');
+            spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
+            spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = (r.height + pad * 2) + 'px';
+            $('tipTag').textContent = `第 ${cur + 1} / ${STEPS.length} 步`;
+            $('tipTitle').textContent = s.t; $('tipText').textContent = s.x;
+            $('nextBtn').textContent = cur === STEPS.length - 1 ? '完成' : '下一步';
+            $('dots').innerHTML = STEPS.map((_, i) => `<div class="dot${i === cur ? ' cur' : ''}"></div>`).join('');
+            const tip = $('tip'), tw = 280, th = 170;
+            let top = s.pos === 'top' ? r.top - th - 18 : r.bottom + 18;
+            top = Math.max(12, Math.min(top, innerHeight - th - 12));
+            let left = Math.max(tw / 2 + 12, Math.min(r.left + r.width / 2, innerWidth - tw / 2 - 12));
+            tip.style.top = top + 'px'; tip.style.left = left + 'px';
+        }
+        function nextStep() { cur++; cur >= STEPS.length ? showFinish() : renderStep() }
+        function showFinish() { $('spot').style.opacity = 0; $('tip').style.display = 'none'; $('finish').classList.add('on') }
+        function closeAll() { $('overlay').classList.remove('on'); $('spot').style.opacity = 1; $('tip').style.display = '' }
+        function endTour() { closeAll() }
+        addEventListener('resize', () => { if ($('overlay').classList.contains('on') && !$('finish').classList.contains('on')) renderStep() });
+        setTimeout(startTour, 500);
+    </script>
+</body>
+
+</html>
